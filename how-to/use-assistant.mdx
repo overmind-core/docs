@@ -42,7 +42,8 @@ The assistant cannot reach your repository or machine. Training, evaluation, ins
 ## Boundaries
 
 - A project has one workspace with no outbound network. It holds a read-only copy of each dataset version the assistant read, and each conversation has its own Python kernel and working folder.
-- A kernel stops after 15 idle minutes. The next cell starts a new one with the same files and without the earlier Python variables.
-- Deleting a dataset or a project deletes its copies from the workspace.
+- A workspace stops after 60 idle minutes, and after 24 hours in any case. The next cell starts a new kernel with the same files and without the earlier Python variables.
+- Deleting a dataset or a project deletes its copies from the workspace. A workspace its project has not used for 7 days is deleted; the next cell copies in what it reads again.
+- The project's owner pays for the assistant: its model calls at the provider's price, and its workspace from start to stop, idle time included. The owner stays a member of the project.
 - A published version comes only from a saved package run by the platform, never from kernel output.
 - The assistant never acts for an MCP connection.
