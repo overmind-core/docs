@@ -422,7 +422,8 @@
               "how-to/use-assistant",
               "how-to/partition-data",
               "how-to/evaluate",
-              "how-to/compare-decisions"
+              "how-to/compare-decisions",
+              "how-to/run-experiments"
             ]
           },
           {
