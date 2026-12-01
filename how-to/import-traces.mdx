@@ -15,7 +15,7 @@ Replace `Langfuse` with your supported provider. Enter provider credentials thro
 
 The steps below describe the workflow your agent follows and the results to verify.
 
-1. Create the connector with `overmind connector add PROVIDER --project-id PROJECT_ID --json`, supplying the intended `--api-url`. Provider credentials come from environment variables or a terminal prompt. Alternatively, use Integrations in the Console. Do not paste provider keys into MCP calls.
+1. Create the connector with `overmind connector add PROVIDER --project-id PROJECT_ID --json`, supplying the intended `--api-url`. Provider credentials come from environment variables or a terminal prompt. Alternatively, open **Integrations** from the account menu in the Console. Do not paste provider keys into MCP calls.
 2. Call `inspect_connectors` with `include_source_projects=true` and select the source project or stream. Use its preview options when examining source observations.
 3. Inspect `suggested_boundaries`, alternatives, `unmapped_roots`, observation shapes and available capability mappings. The selected boundary names describe trace roots; selecting an ancestor drops nested child boundaries.
 4. Call `configure_connector` with the source, time range, proposed `capability_mapping` and explicit polling settings. Leave `confirm_mapping=false` to stage the proposal. Inspect the returned pending mapping and unmapped roots.

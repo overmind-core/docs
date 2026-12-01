@@ -51,7 +51,21 @@ Live span, trajectory and plan-drift work have bounded attempts; exhausted attem
 
 ## Eval sets
 
-`create_eval_set` requires `name` and `rows` (1–200 row IDs or names), with optional `capability` and `activate` (default false). Creating a set does not launch an evaluation.
+An eval set either follows matrix rows or owns its criteria, never both. The Console calls it an offline benchmark.
+
+`create_eval_set` requires `name` and exactly one of:
+
+| Field | Contract |
+| --- | --- |
+| `rows` | 1–200 matrix row IDs or names. Later changes to those rows reach the set. |
+| `criteria` | 1–200 criteria the set owns. They are frozen into each run and never score live spans. |
+
+Optional fields are `capability` and `activate` (default false). Creating a set does not launch an evaluation.
+
+Each criterion has a unique `name`, a `type` and a `source`:
+
+- `deterministic`: `source` defines `evaluate(span)`, with the same rules as a deterministic row.
+- `llm`: `source` is the judge question (at most 1,000 characters). `output` is `yes_no` (answers exactly `Yes` and `No`) or `multiple_choice` (2–20 distinct answers). Each answer in `options` has a `label` and a `score` from 0 to 1, and the criterion scores the expected value of the judge's answer.
 
 ## Readiness and launch
 
