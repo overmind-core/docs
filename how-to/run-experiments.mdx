@@ -1,0 +1,47 @@
+---
+title: "Run experiments"
+description: "Chain data, training, evaluation and deployment into one saved Overmind experiment, run it again with reuse, and let its agent or a trigger take it further."
+---
+
+import { AgentPrompt } from "/snippets/agent-prompt.mdx";
+
+An experiment is a saved flow of stages. Each save is a numbered revision, and each run executes one revision stage by stage. The Console, its assistant and a coding agent over MCP use the same records and tools.
+
+<AgentPrompt text="Create an Overmind experiment that partitions our support dataset, fine-tunes a model on the training partition, evaluates it on the development partition and qualifies it on the final holdout. Review the plan with me before you start it." />
+
+**What you get:** a revisioned flow, runs with a receipt for every job a stage started, and a conversation with the experiment's agent.
+
+## 1. Start one
+
+On **Home**, describe what you want in **What do you want to work on?** Attach files or existing datasets, and type `@` to mention an evaluation, benchmark, dataset or capability. Sending creates the experiment and its agent starts on your message. **New experiment** in the sidebar opens another Home chat; **Experiments** lists past experiments to search, pin, rename, open in a new tab or delete.
+
+From a coding agent, call `create_experiment`, then `revise_experiment` with the flow.
+
+## 2. Build the flow
+
+The canvas shows each stage as a card: its inputs, settings, state and outputs. **Settings** edits a stage's input bindings, model, settings and notes; an input binds only to an upstream output of the same type. Use the options menu to **Add a stage**, declare **Inputs & outputs** (run parameters and the outputs a run retains) and **Save** a revision. A save over a newer revision is refused: load the latest and apply your change again.
+
+| Group | Stages |
+| --- | --- |
+| Inputs | Data, Model, Benchmark suite |
+| Data | Import traces, Build trace dataset, Check data, Data Workshop, Partition |
+| Models | Train, Variants |
+| Evaluation | Evaluate, Qualify, Compare |
+| Control | Condition, Join, Subflow, Iterate |
+| Deployment | Deploy, Verify deployment, Run inference, Measure serving, Stop deployment |
+
+A Partition stage's final holdout is read once, by a Qualify stage that nothing trains or selects after. The flow refuses any other reader.
+
+## 3. Review and run
+
+**Run** asks for parameters and, after a run, whether to reuse its unchanged stages. **Review run** lists what each stage will do (reference, decide, reuse or execute) and the tools it calls; **Start reviewed run** starts exactly that plan. Cost is not estimated for a whole flow. A run stops after 24 hours unless set otherwise.
+
+Stages update live. **Results** opens what a stage measured, the records it waited on and the raw values it read and wrote. **Stop run** stops the run and the work its stages started; a stage names work it could not stop. **Retry failed** runs the failed stages of an ended run again. **Inspect a run** and **Experiment revision** show earlier runs and revisions read-only.
+
+## 4. Let its agent and triggers continue
+
+The chat at the foot of the canvas is the experiment's agent. It edits the flow and starts runs with the same tools a coding agent calls. When a run ends it reads the result, explains it, and may repair the flow and run again: at most three runs before a person asks again.
+
+**Triggers** send an instruction to the agent every N hours, or when a capability's failing traces within N hours reach a threshold, until its sends run out.
+
+From a coding agent: `plan_experiment_run`, `start_experiment_run`, `get_job` with kind `experiment_run`, `control_experiment_run`, `send_experiment_message` and `configure_experiment_trigger`. See [MCP](/reference/mcp).
