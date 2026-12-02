@@ -26,11 +26,21 @@ The canvas shows each stage as a card: its inputs, settings, state and outputs. 
 | Inputs | Data, Model, Benchmark suite |
 | Data | Import traces, Build trace dataset, Check data, Data Workshop, Partition |
 | Models | Train, Variants |
-| Evaluation | Evaluate, Qualify, Compare |
+| Evaluation | Your system, Evaluate, Qualify, Compare |
 | Control | Condition, Join, Subflow, Iterate |
 | Deployment | Deploy, Verify deployment, Run inference, Measure serving, Stop deployment |
 
-A Partition stage's final holdout is read once, by a Qualify stage that nothing trains or selects after. The flow refuses any other reader.
+A Partition stage's final holdout is read once, by a Qualify stage that nothing trains or selects after. The flow refuses any other reader, and no tool shows its rows to an agent.
+
+### Evaluate your own system
+
+**Your system** scores your application as it runs in your infrastructure, with its own keys and services. Bind it to a Data stage and bind an Evaluate stage's data to its output; Evaluate can also score models on the same rows. When a run reaches the stage, its card shows the command to run where your code lives:
+
+```bash
+overmind run --step <step id> --entry app.agent:answer
+```
+
+`overmind run` calls your function on each row (a dict with `source_row`) and sends only the outputs and the commit that made them; a row your function fails on stays unmeasured. Your code never leaves your machine. The stage then outputs a dataset version with an `output` column, and Evaluate scores those outputs on the same criteria as any model.
 
 ## 3. Review and run
 
@@ -40,8 +50,8 @@ Stages update live. **Results** opens what a stage measured, the records it wait
 
 ## 4. Let its agent and triggers continue
 
-The chat at the foot of the canvas is the experiment's agent. It edits the flow and starts runs with the same tools a coding agent calls. When a run ends it reads the result, explains it, and may repair the flow and run again: at most three runs before a person asks again.
+The chat at the foot of the canvas is the experiment's agent. It edits the flow and starts runs with the same tools a coding agent calls. When a run ends it reads the result, explains it, and may repair the flow and run again: at most three runs per message from a person or trigger notice. It cannot change a setting a person chose; it proposes the change for you to apply. A deployment that a run the agent started makes for evaluation stops when the run ends. The notes button shows the agent's notes and what the experiment cost as measured; parts no record prices are named as not measured.
 
-**Triggers** send an instruction to the agent every N hours, or when a capability's failing traces within N hours reach a threshold, until its sends run out.
+**Triggers** send an instruction to the agent every N hours, or when a capability's failing traces within N hours reach a threshold, until its sends run out. **Spend, at most** stops the agent's unattended runs once the experiment's measured spend since the trigger was made reaches it.
 
-From a coding agent: `plan_experiment_run`, `start_experiment_run`, `get_job` with kind `experiment_run`, `control_experiment_run`, `send_experiment_message` and `configure_experiment_trigger`. See [MCP](/reference/mcp).
+From a coding agent: `plan_experiment_run`, `start_experiment_run`, `get_job` with kind `experiment_run`, `control_experiment_run`, `send_experiment_message`, `configure_experiment_trigger` (`max_spend_usd`), `revise_experiment` (`notes`) and `run_python`, which runs Python on the project's data in the experiment's workspace. See [MCP](/reference/mcp).

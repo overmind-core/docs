@@ -95,6 +95,14 @@ overmind dataset pipeline-download PACKAGE_ID --project-id PROJECT_ID --output p
 
 Upload accepts a directory or package archive and returns the package identity for `save_dataset_pipeline`. Directory uploads omit Python bytecode caches; unsupported files still fail. Read [Pipeline reference](/reference/pipelines) before authoring the manifest.
 
+## Your system
+
+```bash
+overmind run --step STEP_ID --entry app.agent:answer --concurrency 4 --json
+```
+
+Answers an experiment's **Your system** stage where your code runs. The function receives each row as a dict with `source_row` and returns its output; a row it raises on stays unmeasured. Only the outputs and the repository's commit, remote and dirty state are sent. The stage card and `inspect_experiment` give the step id. The server needs MCP contract 12.3.0 or later.
+
 ## Connectors
 
 ```bash

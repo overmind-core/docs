@@ -7,31 +7,31 @@ import { AgentPrompt } from "/snippets/agent-prompt.mdx";
 
 Use the assistant to prepare data in the Console without a connected coding agent. It calls the same platform tools as a coding agent over MCP and creates the same records: sources, retained packages, dataset versions and jobs.
 
-**What you get:** One conversation on the dataset, a retained transformation, published versions and a receipt for each job it started.
+**What you get:** One experiment with its conversation, a retained transformation, published versions and a receipt for each job it started.
 
 ## 1. Start from a goal
 
-Open **Datasets**. Type the goal in **What would you like to train?** and attach source files or an existing dataset. Sending creates the dataset when you attached files; the assistant starts when the source has landed.
+On **Home**, type the goal in **What do you want to work on?** and attach source files or an existing dataset. Sending creates an [experiment](/how-to/run-experiments) and its assistant starts on your message once the files have landed. Files sent without a message land in a new experiment and start no assistant turn.
 
-On **Home**, **What do you want to work on?** starts an [experiment](/how-to/run-experiments) instead, with its own assistant.
-
-On a dataset page, message the assistant in the dock. Each dataset has one conversation, shared by the project's members. A teammate's message shows their email.
+On a dataset page, **Work on this dataset** starts an experiment that reads the dataset. Each experiment has one conversation, shared by the project's members. A teammate's message shows their email.
 
 ## 2. Follow the work
 
 The assistant explores the data with Python in an isolated workspace and reports measured results as text, tables, charts and dataset versions. Each step shows one line that says what it does; open a step to read its code. To change data it writes a pipeline package and runs it on the platform, which publishes the result as new versions, as in [Prepare data](/how-to/prepare-data).
 
-<Frame caption="The assistant on a dataset page: the request, the reading it took, one line for each step, and the published versions.">
+<Frame caption="The assistant in an experiment: the request, the reading it took, one line for each step, and the published versions.">
   <img src="/images/platform/assistant-conversation.jpg" alt="Assistant conversation with step summaries and published dataset versions" />
 </Frame>
 
-The work continues when you close the tab. The page catches up when you return.
+The work continues when you close the tab, also past one turn's 30 minutes: the next turn continues where the last stopped, for up to 4 hours after your last message. The page catches up when you return. The assistant keeps notes in the experiment (its plan, what it measured and open questions); open them with the notes button above the canvas.
 
 A message you send while the assistant works waits in a queue. Edit or delete your own queued messages, reorder the queue, or select **Send** to deliver a message at the next step. **Stop run** stops the assistant; jobs it started continue.
 
 ## 3. Answer questions
 
 The assistant acts on the most likely meaning of a request and says which meaning it took. It asks when the evidence cannot decide: one question, with the option that works with the data as it is first. Answer in the conversation.
+
+A stage setting you chose (a dataset version, a model, a threshold) stays yours. When the assistant needs to change one, it proposes the change and the canvas shows it with **Apply** and **Dismiss**; nothing changes until you apply it.
 
 ## 4. Continue from your coding agent
 
@@ -43,9 +43,10 @@ The assistant cannot reach your repository or machine. Training, evaluation, ins
 
 ## Boundaries
 
-- A project has one workspace with no outbound network. It holds a read-only copy of each dataset version the assistant read, and each conversation has its own Python kernel and working folder.
+- A project has one workspace with no outbound network. It holds a read-only copy of each dataset version the assistant read, and each conversation, and each coding agent working in an experiment, has its own Python kernel and working folder. A final holdout's rows are never copied in.
 - A workspace stops after 60 idle minutes, and after 24 hours in any case. The next cell starts a new kernel with the same files and without the earlier Python variables.
-- Deleting a dataset or a project deletes its copies from the workspace. A workspace its project has not used for 7 days is deleted; the next cell copies in what it reads again.
+- Deleting a dataset, an experiment or a project deletes its files from the workspace. A dataset an experiment reads cannot be deleted until that experiment is. A workspace its project has not used for 7 days is deleted; the next cell copies in what it reads again.
 - The project's owner pays for the assistant: its model calls at the provider's price, and its workspace from start to stop, idle time included. The owner stays a member of the project.
 - A published version comes only from a saved package run by the platform, never from kernel output.
+- At most 3 assistant turns that no person started (run ends, triggers, continued work) run at once per project; your messages never wait.
 - The assistant never acts for an MCP connection.
