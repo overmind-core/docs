@@ -40,7 +40,7 @@ A Partition stage's final holdout is read once, by a Qualify stage that nothing 
 overmind run --step <step id> --entry app.agent:answer
 ```
 
-`overmind run` calls your function on each row (a dict with `source_row`) and sends only the outputs and the commit that made them; a row your function fails on stays unmeasured. Your code never leaves your machine. The stage then outputs a dataset version with an `output` column, and Evaluate scores those outputs on the same criteria as any model.
+`overmind run` calls your function on each row (a dict with `source_row`) and sends only the outputs and the commit that made them; a row your function fails on stays unmeasured. Your code never leaves your machine. The outputs land in a new dataset, **<label> outputs**, and the input dataset stays as it was; Evaluate scores those outputs on the same criteria as any model. Sending the same outputs again returns the same import. A final holdout is never sent to your system.
 
 ## 3. Review and run
 
