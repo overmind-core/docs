@@ -22,7 +22,7 @@ The deployed schema is authoritative for request/response fields. The endpoint i
 
 ## Authentication
 
-API keys use `X-Api-Key`, `Authorization: Bearer` or `Authorization: Api-Key`. Account scope reaches authorized projects; project scope is restricted to one. Select the project using each endpoint's declared query/body field.
+API keys use `X-Api-Key`, `Authorization: Bearer` or `Authorization: Api-Key`. Account scope reaches authorized projects; project scope is restricted to one. A project key lists and revokes only the keys of its project and reads only that project's ledger entries. Select the project using each endpoint's declared query/body field. A deactivated project is not listed.
 
 The hosted Console uses Clerk when configured. Local email/password login is `POST /api/auth/local/`, with create-on-first-use and no email verification. JWT token/refresh endpoints also exist. MCP OAuth tokens are specific to MCP and are not ordinary REST/CLI credentials.
 

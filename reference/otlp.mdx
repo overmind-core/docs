@@ -27,9 +27,9 @@ An explicit `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` includes the complete path. A g
 
 | Attribute | Purpose |
 | --- | --- |
-| `overmind.capability.id` | The capability binding: known UUID or slug |
+| `overmind.capability.id` | The capability binding: a current capability's UUID. A name or slug does not bind |
 | `overmind.capability.name` | Display label; does not bind |
-| `overmind.project.id` | Project attribution when required by the credential |
+| `overmind.project.id` | Project attribution for an account key. A project the key cannot reach is refused with 403 |
 | `overmind.span.type` | `entry_point`, `workflow`, `tool_call`, `function`, `llm_call`, `retrieval` |
 | `conversation.id` | Group related traces into a session |
 | `service.name` | Emitting service |
