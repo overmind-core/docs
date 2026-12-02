@@ -59,13 +59,13 @@ Preparation tools can create records or run preprocessing. An inspection-style n
 
 ## Credit reporting and task budgets
 
-Use `get_credit_balance` to read the connection owner's account balance, lifetime grants and spending, and usage by service. Account and project keys return account-wide figures; no `project_id` is required. Amounts are exact decimal strings in credits: 100 credits = 1 USD.
+Use `get_credit_balance` to read the connection owner's account balance, which can be negative, lifetime grants and spending, usage by service, and `background_paused`. Account and project keys return account-wide figures; no `project_id` is required. Amounts are exact decimal strings in credits: 100 credits = 1 USD. What is charged is on [Pricing](/reference/pricing).
 
 <AgentPrompt text="Check my Overmind credit balance. You have a budget of 500 credits for this task. Check estimated costs before launching paid work, monitor recorded spending, and stop before starting more work that would exceed the budget." />
 
-Save the initial report's `observed_at` and pass it as `since` on subsequent calls. `usage.spent_credits` reports account charges recorded since that timestamp, including charges without a project assignment. `usage.by_service` breaks down that spending. Balance, grants and lifetime spending stay account-wide lifetime totals. Purchases and grants do not reduce usage. Omit `since` for lifetime usage.
+Save the initial report's `observed_at` and pass it as `since` on subsequent calls. `usage.spent_credits` reports account charges recorded since that timestamp. `usage.by_service` breaks down that spending. Balance, grants and lifetime spending stay account-wide lifetime totals. Purchases and grants do not reduce usage. Omit `since` for lifetime usage.
 
-Reporting does not reserve credits or enforce a hard task cap. Concurrent spending within the reported scope is included; unposted charges and external coding-agent costs are excluded. Recorded usage can lag work already in progress. A zero recorded total does not establish that pending work is free. When `billing_enabled` is false, the deployment meters usage without enforcing a credit balance.
+Reporting does not reserve credits or enforce a hard task cap. A running container's charge grows each minute, and a model call that the provider prices later posts then. External coding-agent costs are not Overmind charges. Paid work you start needs a balance above zero; at zero, `background_paused` is true and scoring, signals and triggers wait. When `billing_enabled` is false, the deployment meters usage without enforcing a credit balance.
 
 Langfuse history imports expose cached progress through
 `get_job(kind="connector_sync", id=...)` at `details.sync.progress`, and through
@@ -159,11 +159,9 @@ a concurrent edit.
 ## Project credit attribution
 
 `get_credit_balance` reports account balance and usage by service.
-`get_credit_usage` pages posted charges owned by your account within the selected
-project, grouped by service and recorded training job. `training_experiment`
-filters linked training jobs; this is not a complete experiment bill.
-Missing job attribution remains null. Other members' charges, unposted usage
-and provider estimates are excluded. Neither tool enforces a spending cap.
+`get_credit_usage` pages the selected project's charges, grouped by service, cause
+(such as `eval_run` and its id), experiment and run, and filters by any of them.
+The project's owner pays for every charge. Neither tool enforces a spending cap.
 
 Retained intermediate checkpoints are discoverable with `list_objects(kinds=["checkpoint"])`,
 including checkpoints from jobs that later failed. Follow the returned checkpoint resource

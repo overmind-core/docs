@@ -42,6 +42,6 @@ Stages update live. **Results** opens what a stage measured, the records it wait
 
 The chat at the foot of the canvas is the experiment's agent. It edits the flow and starts runs with the same tools a coding agent calls. When a run ends it reads the result, explains it, and may repair the flow and run again: at most three runs before a person asks again.
 
-**Triggers** send an instruction to the agent every N hours, or when a capability's failing traces within N hours reach a threshold, until its sends run out.
+**Triggers** send an instruction to the agent every N hours, or when a capability's failing traces within N hours reach a threshold, until its sends run out. A trigger with a credit cap stops sending once the experiment's charges since it was made reach the cap; at zero credits it waits for a top-up. **Notes and spend** shows the credits charged to the experiment.
 
 From a coding agent: `plan_experiment_run`, `start_experiment_run`, `get_job` with kind `experiment_run`, `control_experiment_run`, `send_experiment_message` and `configure_experiment_trigger`. See [MCP](/reference/mcp).
