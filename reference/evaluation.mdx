@@ -82,7 +82,7 @@ Shared selection fields are `dataset`, optional `cell` or displayed `version`, `
 | `is_baseline` | Marks the group's baseline |
 | `output_tokens` | Planned output reservation |
 
-`max_items` defaults to 100, bounded to 1–100,000. `sampling` is greater than zero and at most one. Launch returns one run per target with a shared group ID and the pinned cell.
+`max_items` defaults to 100, bounded to 1–100,000. `sampling` is greater than zero and at most one. Launch returns one run per target with a shared group ID and the pinned cell. REST `POST /api/eval-runs/` accepts a project-scoped `request_key`: an identical retry returns the same group, and a changed request with the same key is refused.
 
 Dataset answer scoring uses matrix rows with blank or `llm_call` span type, regardless of a live `span_name`. Runs freeze the selected matrix. They also pin the Jev model, the explanation models (`judge_model` first) and the capability description they score with, and a relaunch keeps them; the run resource shows them as `judge_context`. The Console displays results; use MCP or REST for standalone launch.
 

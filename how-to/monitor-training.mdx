@@ -37,7 +37,7 @@ Detailed examples may still be collecting after a check completes. A pending evi
 
 ## Decide whether to stop
 
-Use `cancel_finetune` to record cancellation intent before the provider request. Inspect acknowledgement and terminal state. Retained checks and checkpoints remain useful evidence even if training is cancelled.
+Use `cancel_finetune` to record cancellation intent before the provider request. Cancel also stops the job's data preparation, unless another job is waiting on it, and a model deployment that is still being published; both end as cancelled. Inspect acknowledgement and terminal state. Retained checks and checkpoints remain useful evidence even if training is cancelled.
 
 Do not assume that a reloadable adapter supports full optimizer continuation. Use only the recovery capabilities exposed by that job and runtime. If provider acknowledgement is unknown, inspect its saved call identity instead of launching another trainer.
 

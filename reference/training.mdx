@@ -50,9 +50,11 @@ The before/after names identify model snapshots; consult the job's stages for ac
 
 Monitoring is frozen with readiness, preparation, estimates and launch. Supported schedules are adaptive, steps, epoch and off. Adaptive cadence uses measured optimization/check time, not quality-driven recipe changes.
 
-Manifest-bound samples and check identities remain inspectable. Development-loss selection and early stopping are explicit opt-ins. A reload-verified checkpoint is not proof of full optimizer resume.
+Manifest-bound samples and check identities remain inspectable. Development-loss selection, generation selection and early stopping are explicit opt-ins. `selection: "generation"` keeps the verified checkpoint with the best probe pass rate and runs the probe at every check. A reload-verified checkpoint is not proof of full optimizer resume.
 
-Generation probes support declared classification labels, exact matching, JSON Schema or `json_fields`. Field checks use 1–64 JSON Pointers, each at most 1,024 characters and 64 segments. Escape `/` as `~1` and `~` as `~0`; empty string selects the whole document. Arrays remain ordered and equality preserves types and numeric precision.
+Generation probes support declared classification labels, exact matching, JSON Schema, `json_fields` or `tool_calls`. Field checks use 1–64 JSON Pointers, each at most 1,024 characters and 64 segments. Escape `/` as `~1` and `~` as `~0`; empty string selects the whole document. Arrays remain ordered and equality preserves types and numeric precision.
+
+A `tool_calls` probe generates the first supervised turn that calls a tool. It passes when the call names the reference tool with arguments that parse as an object; name accuracy, argument validity and argument equality are reported separately. It reads Hermes, Llama and Mistral JSON calls and Qwen XML calls; a row whose reference call is in another format is unscorable.
 
 Missing reference fields are unscorable; wrong/missing predictions fail. Field coverage and whole-example pass rates are separate. Field checks cannot combine with labels/schema in one probe. No tools execute during generation probes. Metered judges, independent challenge suites and declared-slice sampling are not part of this monitoring contract.
 
