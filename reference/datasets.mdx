@@ -37,13 +37,30 @@ The name shows Preparing while the [Console assistant](/how-to/use-assistant) wo
 
 ## Source formats and limits
 
-Read `overmind://dataset-upload` for the connected deployment's supported formats and numeric limits. Tables include CSV, TSV, JSON, JSONL/NDJSON and Parquet. Supported document/image landing retains original bytes and extraction metadata.
+Read `overmind://dataset-upload` for the connected deployment's supported formats and numeric limits. Tables include CSV, TSV, JSON, JSONL/NDJSON, Parquet and XLSX. Supported document/image landing retains original bytes and extraction metadata.
+
+Each XLSX sheet with a header row and data lands as its own dataset. The first non-empty row is the header. Formulas keep their source text and are not calculated; dates become ISO text and durations become seconds. Each row's `_overmind_evidence` names its sheet, its row and the cells that held a formula, an error, a date or a duration. A workbook is capped at 100 MiB, and at 512 MiB once expanded. Upload `.xlsx` files without gzip.
+
+When you drop several files to make a new dataset, files with the same column names land together and each other set of columns lands as its own dataset. Names are compared without case or order; a column of integers in one file and decimals in another stays one column. The first set keeps the dataset's name. Each landed dataset lists all of them in `source_spec.column_groups`, and **Home** adds each one to the new experiment as its own **Data** stage. A **Train + eval** split, or files added to an existing dataset, need files with one set of columns.
 
 Current document limits are 100 MiB and 2,000 PDF pages. A transfer accepts up to 100 ordered files and 2 GiB combined, still subject to each file's limit. `--json-rows-field` explicitly selects a top-level JSON array for a single file.
 
 PDF text recovery checks pages missed entirely by the primary parser before OCR. Tesseract OCR defaults to English; `update_dataset(ocr_languages=[...])` on a draft sets languages for subsequent imports, and `[]` restores the default. Retried imports retain their original settings.
 
 Extraction records engines, languages, orientation and page regions where available. Font-encoding artifacts remain flagged rather than semantically repaired. OCR does not guarantee visual-table reconstruction or complete reading order.
+
+## Checks
+
+Publication measures each version's checks on all its rows. A version's **Checks** section shows its warnings and errors, then how many checks did not run; open it for each finding, the checks that passed and the checks that did not run. For an imbalanced question it shows what predicting the majority label for every row would score, and how many rows of the rarest label that misses.
+
+Two checks look for a label that leaks into the input. Both are warnings and never block publication:
+
+| Check | Warns when |
+| --- | --- |
+| `leakage.input_determines_label` | One JSON input field gives the label on 99% of the rows that share its value with at least four other rows, and those rows are at least half of the question's rows. An input with more than 1,000 distinct values is not assessed. |
+| `leakage.label_in_input` | On 98% of at least 50 rows, an input's text holds a word of the row's own label and none of another label's. Words of three letters or fewer, and words two labels share, are not compared. |
+
+The active version's footer shows the **Capability**, or **Does not match** with the capability's name when the rows do not match it. Its menu switches to another capability, ranked by how well the rows match, or removes it, until a version is used.
 
 ## Inspection and query
 
