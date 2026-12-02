@@ -17,7 +17,7 @@ The steps below describe the workflow your agent follows and the results to veri
 
 1. Prepare typed decision inputs and separate calibration/final cells. Preserve complete distributions and mean-only ordinal references without converting either to invented labels.
 2. Call `list_decision_models` and inspect eligibility for each foundation, trained artifact or supported external probability adapter. A catalogue entry does not establish measured hardware fit.
-3. Save a draft with `create_native_evaluation`: provide participants, an explicit baseline, `final_cell`, optional `calibration_cell`, inference settings, seed and request key.
+3. Save a draft with `create_native_evaluation`: provide participants, an explicit baseline, `final_cell`, optional `calibration_cell`, inference settings, seed and request key. A participant's `instructions` (at most 8,000 characters) go before each decision question: two participants of one model with different instructions compare prompt variants. `purpose` is `final` by default and reads an evaluation dataset; `development` also reads decision training rows, for measurements while you iterate.
 4. Call `prepare_native_evaluation`. Inspect the frozen suites, compatible rows and any unavailable measurements. Preparation does not submit inference.
 5. Call `launch_native_evaluation` for the saved draft when its execution and cost scope are accepted. Follow its job and operation receipts.
 6. Use `inspect_native_evaluation` to page retained inputs, references and predictions. Use `view="labels"` for per-label precision, recall, F1 and coverage where hard references and a fixed benchmark option order qualify.

@@ -30,6 +30,10 @@ The canvas shows each stage as a card: its inputs, settings, state and outputs. 
 | Control | Condition, Join, Subflow, Iterate |
 | Deployment | Deploy, Verify deployment, Run inference, Measure serving, Stop deployment |
 
+A Model stage can also set how its model answers: **System prompt**, **Generation** (replay the recorded tool loop or answer once), **Steps, at most** and **Reasoning effort**. Evaluate generates with these settings and names the run after the model and the stage, so two Model stages of one model compare prompt variants. Qualify gives the system prompt to its participant as instructions.
+
+A Benchmark suite stage scores with an eval set. Ask the experiment's agent for criteria and it drafts a set in the chat: edit the criteria, then **Save eval set** or **Reject**. The agent never saves a set itself. A draft that changes an existing set lists what it adds, changes and removes, and saving it makes a new set, so earlier runs stay comparable. The agent then binds the new set's id.
+
 A Partition stage's final holdout is read once, by a Qualify stage that nothing trains or selects after. The flow refuses any other reader, and no tool shows its rows to an agent.
 
 ### Evaluate your own system
