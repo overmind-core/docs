@@ -35,6 +35,31 @@ Read loss, coverage, invalid predictions, check failures and checkpoint reload v
 
 Detailed examples may still be collecting after a check completes. A pending evidence download does not mean the trainer is still running. Inspection reads stored receipts and does not wake a worker.
 
+## Change a running run
+
+A Modal training run can change while it trains. Each change is applied at the next optimizer step and reports back the step it took effect, or why the trainer did not apply it:
+
+- **Learning rate:** sets the schedule's peak rate; warmup and decay keep their shape.
+- **Clip norm:** sets the gradient clipping norm.
+- **Checkpoint:** runs a development check now and saves a verified checkpoint.
+- **Recover checkpoint:** reloads the weights of a retained checkpoint. The optimizer state continues.
+- **Finish:** stops training and publishes the best retained checkpoint.
+- **Stop:** cancels the run without a model.
+
+The **Training agent** card on the job shows these controls and every change made. From a coding agent, call `control_training(job=..., operation=..., arguments=..., request_key=...)`; a retry with the same key returns the same change. `inspect_training_progress` lists the changes and the agent's reviews.
+
+### Give a run to the training agent
+
+Pass `execution_limits` to `start_finetune`, or set the **Execution limits** when you start training in the Console. Within them the training agent:
+
+- chooses the learning rate and clip norm you leave unset, before the run starts;
+- reviews each development check and writes what it measured, the effect it expects and what would show it was wrong;
+- changes the run through the same controls, at most `max_interventions` times.
+
+The limits are `max_cost_usd` (25 by default), `max_seconds`, `max_reviews`, `max_interventions`, and the `learning_rate` and `clip_norm` ranges. A change outside them is refused and recorded. Spend is recorded each minute, so a run stops within about two minutes of reaching `max_cost_usd`.
+
+A run started on an earlier trainer release takes only **Stop**; the card says so.
+
 ## Decide whether to stop
 
 Use `cancel_finetune` to record cancellation intent before the provider request. Cancel also stops the job's data preparation, unless another job is waiting on it, and a model deployment that is still being published; both end as cancelled. Inspect acknowledgement and terminal state. Retained checks and checkpoints remain useful evidence even if training is cancelled.
