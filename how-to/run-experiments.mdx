@@ -1,67 +1,72 @@
 ---
 title: "Run experiments"
-description: "Chain data, training, evaluation and deployment into one saved Overmind experiment, run it again with reuse, and let its agent or a trigger take it further."
+description: "Send a request from Home to start a research experiment, answer its lead, review and run its saved flow, and automate it with triggers."
 ---
 
 import { AgentPrompt } from "/snippets/agent-prompt.mdx";
 
-An experiment is a saved flow of stages. Each save is a numbered revision, and each run executes one revision stage by stage. The Console, its assistant and a coding agent over MCP use the same records and tools.
+An experiment is a request that Overmind's research agent works on. Its lead investigates the data, hands data preparation to the [Workshop agent](/how-to/use-assistant), trains and evaluates models, and can save a flow: typed nodes in numbered, immutable revisions. A run executes one revision, and each node keeps the exact inputs and outputs it used. The Console, the CLI and a coding agent over MCP read and change the same records.
 
-<AgentPrompt text="Create an Overmind experiment that partitions our support dataset, fine-tunes a model on the training partition, evaluates it on the development partition and qualifies it on the final holdout. Review the plan with me before you start it." />
+<AgentPrompt text="Start an Overmind research experiment that partitions our support dataset, fine-tunes a model on the training partition and evaluates it on the development partition. Show me the plan for any saved flow before you start a run." />
 
-**What you get:** a revisioned flow, runs with a receipt for every job a stage started, and a conversation with the experiment's agent.
+**What you get:** an experiment with its conversation, the evidence its agents retained, a revisioned flow, and runs with a receipt for every job a node started.
 
 ## 1. Start one
 
-On **Home**, describe what you want in **What do you want to work on?** Attach files or existing datasets, and type `@` to mention an evaluation, benchmark, dataset or capability. Sending creates the experiment and its agent starts on your message. **New experiment** in the sidebar opens another Home chat; **Experiments** lists past experiments to search, pin, rename, open in a new tab or delete. A coding agent renames one with `revise_experiment` and a `name`, and deletes one with `delete_experiment`.
+On **Home**, describe the request in **What do you want to work on?** Attach files or existing datasets, and type `@` to mention an evaluation run, a benchmark, a dataset or a capability. The composer waits for uploaded files to land, then sends. Sending creates one experiment and opens its canvas and conversation in a new tab; Home stays the starting page.
 
-From a coding agent, call `create_experiment`, then `revise_experiment` with the flow.
+From a script, `overmind experiment create` creates an experiment, optionally with a flow file as its first revision. From a coding agent, `start_research_assignment` hands a capability or modelling task to the research agent under one bounded budget: model calls, agents, workspace time and a deadline.
 
-## 2. Build the flow
+## 2. Work with the lead
 
-The canvas shows each stage as a card: its inputs, settings, state and outputs. **Settings** edits a stage's input bindings, model, settings and notes; an input binds only to an upstream output of the same type. Use the options menu to **Add a stage**, declare **Inputs & outputs** (run parameters and the outputs a run retains) and **Save** a revision. A save over a newer revision is refused: load the latest and apply your change again.
+The conversation is with the experiment's lead. A research node has a lead and an independent evaluator: the evaluator checks the exact candidate outputs before the lead accepts them, and only the lead admits changes that other work depends on. A completed attempt is separate from an accepted result, and a report of an unmet or blocked objective keeps its evidence and limits.
 
-A save checks each stage's settings against the stage catalogue. A setting the stage does not have, a value of the wrong type, or a value outside its range or choices is refused with the stage and the setting named, for example `train: Train has no setting epochs.` or `train: hyperparameters has no setting training_type.` A required setting that is still empty does not block a save; the run review lists it.
+- **Questions.** When the lead needs a decision, it asks and waits. The question stays open until you answer or cancel it; your answer wakes the lead within the same run and deadline.
+- **Internet access.** The lead's workspace is offline. To open it, the lead asks for approval with the purpose and the hosts it needs; nothing changes until you approve.
+- **Eval sets.** Ask for criteria and the lead drafts an eval set in the chat for you to edit and save, or reject. The lead never saves a set itself, and a run that a trigger started cannot draft one.
+- **Queue.** A message you send while the lead works waits in a queue. Edit, remove or reorder your queued messages; a delivered message does not change.
+- **Stop.** Stopping ends the lead, its helpers, their workspaces and the training they own. The evidence stays.
 
-| Group | Stages |
-| --- | --- |
-| Inputs | Data, Model, Benchmark suite |
-| Data | Import traces, Build trace dataset, Check data, Data Workshop, Partition |
-| Models | Train, Variants |
-| Evaluation | Your system, Evaluate, Qualify, Compare |
-| Control | Condition, Join, Subflow, Iterate |
-| Deployment | Deploy, Verify deployment, Run inference, Measure serving, Stop deployment |
+Final holdouts stay sealed. Their rows reach an agent only through a qualification step, after the candidate is locked.
 
-A Model stage can also set how its model answers: **System prompt**, **Generation** (replay the recorded tool loop or answer once), **Steps, at most** and **Reasoning effort**. Evaluate generates with these settings and names the run after the model and the stage, so two Model stages of one model compare prompt variants. Qualify gives the system prompt to its participant as instructions.
+## 3. Review and run a flow
 
-A Benchmark suite stage scores with an eval set. Ask the experiment's agent for criteria and it drafts a set in the chat: edit the criteria, then **Save eval set** or **Reject**. The agent never saves a set itself. A draft that changes an existing set lists what it adds, changes and removes, and saving it makes a new set, so earlier runs stay comparable. The agent then binds the new set's id.
+The canvas shows the saved flow. Each save is a new revision, and a save over a newer revision is refused: load the latest and apply your change again. A run pins its revision and parameters, so later edits never change it.
 
-A Partition stage's final holdout is read once, by a Qualify stage that nothing trains or selects after. A Data stage that pins a final holdout version follows the same rule: the save is refused with `only a Qualify stage reads the final holdout.` when another stage reads it, and the run review refuses the same read when a run parameter supplies the version. No tool shows a final holdout's rows to an agent.
+Review the run first: the plan lists each node's action and reason, with the plan fingerprint. Start exactly that plan; a run whose plan changed since the review is refused. To reuse an earlier run's unchanged results, name it in the review; reused results keep the receipts that measured them. Starting a run can attach the experiment's background operator: `suggest` records findings in its journal, and `remediate` may also retry or correct the run.
 
-### Evaluate your own system
-
-**Your system** scores your application as it runs in your infrastructure, with its own keys and services. Bind it to a Data stage and bind an Evaluate stage's data to its output; Evaluate can also score models on the same rows. When a run reaches the stage, its card shows the command to run where your code lives:
+From a script:
 
 ```bash
-overmind run --step <step id> --entry app.agent:answer
+overmind experiment plan EXPERIMENT_ID --param epochs=2 --json
+overmind experiment start EXPERIMENT_ID --plan FINGERPRINT --param epochs=2 --max-hours 12 --watch
+overmind experiment stop RUN_ID
 ```
 
-`overmind run` calls your function on each row (a dict with `source_row`) and sends only the outputs and the commit that made them; a row your function fails on stays unmeasured. Your code never leaves your machine. The outputs land in a new dataset, **<label> outputs**, and the input dataset stays as it was; Evaluate scores those outputs on the same criteria as any model. Sending the same outputs again returns the same import. A final holdout is never sent to your system.
+See [Experiments](/reference/cli#experiments) in the CLI reference.
 
-## 3. Review and run
+## 4. Automate with triggers
 
-**Run**, **Stop run**, **Triggers** and the version button sit together at the canvas's top right. **Run** asks for parameters and, after a run, whether to reuse its unchanged stages. **Review run** lists what each stage will do (reference, decide, reuse or execute) and the tools it calls; **Start reviewed run** starts exactly that plan. Cost is not estimated for a whole flow. A run stops after 24 hours unless set otherwise.
+A trigger starts work on an experiment from an event. Its source is a schedule, failing traces of a capability, a dataset publication, an API event or an integration, such as a new model on OpenRouter. Its target is one of:
 
-Stages update live. **Results** opens what a stage measured, the records it waited on and the raw values it read and wrote. **Stop run** stops the run and the work its stages started; a stage names work it could not stop. **Retry failed** runs the failed stages of an ended run again. **Inspect a run** shows an earlier run read-only.
+| Target | Effect |
+| --- | --- |
+| `investigate` | Starts a new assignment with the trigger's instruction |
+| `wake` | Sends the instruction to one named running assignment |
+| `run` | Runs a pinned flow revision; needs acting authority |
 
-The version button (`v12`) lists every saved version, newest first, with its note and what it changed step by step: steps added, removed or updated, and connections added or removed. Pick a version to view it read-only. **Restore version** saves that flow as a new live version; it is refused while the canvas has unsaved changes. A coding agent reads the same history in `inspect_experiment` and restores with `revise_experiment(restore=N)`; a `note` on `revise_experiment` is what the history shows.
+Each trigger carries an execution mandate: its authority (`observe` permits reading and authoring only; `act` permits work), the operations it allows, the sources it grants and its constraints. Every assignment a trigger starts stays inside that mandate. An event supplies evidence, never authority: a repeated or suppressed event starts no new work. Each fire keeps the exact trigger version and the evidence that caused it. Final qualification freezes later adaptive work across the experiment, so a trigger cannot reopen a locked selection.
 
-## 4. Let its agent and triggers continue
+## From a coding agent
 
-The chat in the panel to the right of the canvas is the experiment's agent. The button at the canvas's top right opens and closes the panel, and its left edge sets its width. It edits the flow and starts runs with the same tools a coding agent calls. The **+** button attaches files or project datasets to a message; each becomes a Data stage, saved before the message goes. When a run ends it reads the result, explains it, and may repair the flow and run again: at most three runs per message from a person or trigger notice. It cannot change a setting a person chose; it proposes the change for you to apply. A deployment that a run the agent started makes for evaluation stops when the run ends. The notes button shows the agent's notes and what the experiment cost as measured; parts no record prices are named as not measured.
+| Goal | MCP tools |
+| --- | --- |
+| Read an experiment, its source, plan, automation and decisions | `inspect_experiment` (`plan=true`, `automation=true`, `decisions=true`) |
+| Save node source as a new revision | `save_experiment_source` |
+| Preview one retained Python cell on exact inputs | `preview_experiment_cell` |
+| Start the reviewed plan | `start_experiment_run` |
+| Configure triggers and send events | `configure_experiment_trigger`, `submit_experiment_event` |
+| Delegate research and follow it | `start_research_assignment`, `inspect_research_assignment`, `answer_research_question`, `resume_research_assignment`, `stop_research_assignment` |
+| Reload a locked model on the sealed holdout | `qualify_research_model` |
 
-**Triggers** send an instruction to the agent every N hours, or when a capability's failing traces within N hours reach a threshold, until its sends run out. **Spend, at most** stops the agent's unattended runs once the experiment's measured spend since the trigger was made reaches it.
-
-From a script, the [`overmind experiment` commands](/reference/cli#experiments) create, plan, start, watch and stop runs and message the agent.
-
-From a coding agent: `plan_experiment_run`, `start_experiment_run`, `get_job` with kind `experiment_run`, `control_experiment_run`, `send_experiment_message`, `configure_experiment_trigger` (`max_spend_usd`), `revise_experiment` (`notes`) and `run_python`, which runs Python on the project's data in the experiment's workspace. See [MCP](/reference/mcp).
+A run is a research assignment: read it with `inspect_research_assignment` and stop it with `stop_research_assignment`. See [MCP](/reference/mcp).

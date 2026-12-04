@@ -41,13 +41,16 @@ This index identifies the entry points; it does not replace their schemas.
 | Signals | `list_signals` | `set_signal_subscription` |
 | Instrumentation | `get_instrumentation_plan`, `verify_instrumentation` | Repository edits happen locally |
 | Sources | `list_datasets`, `inspect_dataset`, `query_dataset` | `start_dataset`, `create_dataset_from_traces`, `update_dataset`, `resume_dataset_import` |
-| Workshop | `inspect_dataset_workbench`, `validate_dataset_pipeline` | `save_dataset_pipeline`, `run_dataset_pipeline`, `cancel_dataset_pipeline_run`, `import_dataset_version` |
+| Workshop | `inspect_dataset_workbench`, `validate_dataset_pipeline` | `save_dataset_pipeline`, `run_dataset_pipeline`, `prepare_dataset`, `cancel_dataset_pipeline_run`, `import_dataset_version` |
+| Workshop agent | `inspect_workshop_task` | `start_workshop_task`, `send_workshop_message`, `control_workshop_message`, `control_workshop_task` |
 | Bindings | Workbench binding inspection | `save_dataset_pipeline_binding`, `set_dataset_pipeline_binding_state`, `run_dataset_pipeline_binding` |
 | Data roles | `explore_dataset`, workflow inspection | `derive_dataset`, `create_data_partition`, `retry_data_partition` |
 | Matrix evaluation | `check_evaluation_readiness`, `compare_evaluations` | `create_eval_matrix_row`, `revise_eval_matrix_row`, `delete_eval_matrix_row`, `create_eval_set`, `run_evaluation` |
 | Decision comparison | `list_decision_models`, `prepare_native_evaluation`, `inspect_native_evaluation` | `create_native_evaluation`, `launch_native_evaluation`, `pause_native_evaluation`, `resume_native_evaluation`, `cancel_native_evaluation` |
 | Training | `get_model_catalog`, `list_decision_training_models`, `check_finetune_readiness`, `estimate_finetune`, `inspect_training_progress` | `prepare_training_data`, `start_finetune`, `start_decision_job`, `control_training`, `start_training_campaign`, `cancel_training_campaign`, `cancel_finetune` |
-| Experiments | `inspect_experiment`, `plan_experiment_run`, `get_job` (`experiment_run`) | `create_experiment`, `revise_experiment`, `delete_experiment`, `start_experiment_run`, `control_experiment_run`, `configure_experiment_trigger`, `send_experiment_message`, `run_python` |
+| Experiments | `inspect_experiment` (`plan=true` for the run plan) | `save_experiment_source`, `preview_experiment_cell`, `start_experiment_run`, `configure_experiment_trigger`, `submit_experiment_event` |
+| Research | `inspect_research_assignment` | `start_research_assignment`, `answer_research_question`, `resume_research_assignment`, `stop_research_assignment`, `qualify_research_model` |
+| Context | `inspect_context_graph` | `capture_context`, `refresh_context_graph` |
 | Training experiments | `list_model_workflows`, `prepare_training_experiment` | `save_training_plan`, `create_training_experiment`, `launch_training_experiment`, `create_training_profile` |
 | Performance | Workflow/job inspection | `measure_decision_performance`, `resume_decision_performance`, explicit `reuse_evaluation_predictions` |
 | Serving | Deployment resources, `get_model_swap_prompt`, `list_dedicated_gpus` | `deploy_finetune`, `retry_deployment`, `run_inference`, `set_active_model`, `set_benchmark_model`, `start_dedicated_deployment`, `update_dedicated_deployment`, `stop_dedicated_deployment` |
@@ -99,6 +102,8 @@ prove the project is empty. See [Langfuse API history limits](https://langfuse.c
 | `overmind://deployments/{deployment}` | Serving identity, readiness and metrics |
 | `overmind://operations/{id}` | Recorded events and separate progress clocks |
 | `overmind://jobs/{kind}/{id}` | Workflow-specific job state |
+| `overmind://experiments/{id}/automation` | Trigger configuration and fires, with `cursor` and `limit` paging over retained receipts |
+| `overmind://context/snapshots/{id}` | A retained context snapshot's identity |
 
 Follow returned resource links for packages, revisions, bindings and data-first workflows. Their identifiers and pagination belong to the connected contract.
 
@@ -116,7 +121,7 @@ Tool errors include a structured code, message, retryability and field details w
 
 Prompts include `author-dataset-transformation`, `develop-model-from-data`, `investigate-capability`, `instrument-repository`, `prepare-evaluation`, `evaluate-change`, `finetune-capability`, `ship-model`, `upload-dataset-file`, `export-dataset`, `connect-traces` and `download-checkpoint`.
 
-The [Console assistant](/how-to/use-assistant) uses these same tools and never acts for an MCP connection.
+The platform's research and [Workshop agents](/how-to/use-assistant) call the same domain services directly and never act for an MCP connection.
 
 The CLI transfers bytes and runs local repository work. Provider secrets enter protected local configuration or the appropriate Console flow, not MCP tool arguments. See [Connect your coding agent](/how-to/connect).
 
@@ -168,3 +173,23 @@ and provider estimates are excluded. Neither tool enforces a spending cap.
 Retained intermediate checkpoints are discoverable with `list_objects(kinds=["checkpoint"])`,
 including checkpoints from jobs that later failed. Follow the returned checkpoint resource
 for its identity and training-job reference. Discovery does not certify serving readiness.
+
+## Contract 14.0.0
+
+Contract 14.0.0 replaces stage-flow experiments with research experiments. Check the version in `overmind://interface/current`. Removed tools and what replaces them:
+
+| Removed | Use instead |
+| --- | --- |
+| `create_experiment` | Send a request from **Home**, run `overmind experiment create`, or delegate a task with `start_research_assignment` |
+| `revise_experiment` | `save_experiment_source` for node source; `overmind experiment revise --flow FILE` for a whole flow |
+| `delete_experiment` | Delete the experiment in the Console |
+| `plan_experiment_run` | `inspect_experiment(plan=true)` |
+| `control_experiment_run` | `stop_research_assignment` stops a run, which is a research assignment; to run failed nodes again, start the plan with `reuse_run` and `rerun_from` |
+| `send_experiment_message` | `answer_research_question` for a lead's question; `overmind experiment message` or the Console chat for other messages |
+| `run_python` | `preview_experiment_cell` runs one retained Python cell on exact inputs; `start_workshop_task` hands data work to the Workshop agent |
+
+Changed tools: `start_experiment_run` takes the `revision` and `plan_fingerprint` from `inspect_experiment(plan=true)`, a `request_key` and an optional `operator` (`suggest` or `remediate`). `inspect_experiment` adds the run plan, source reads by node and file, automation, scientific decisions and the operator's journal. `configure_experiment_trigger` takes `operation` (`create`, `update` or `disable`) and a payload whose settings carry the trigger's source, target, instruction and execution mandate.
+
+Added tools: `save_experiment_source`, `preview_experiment_cell`, `submit_experiment_event`, `start_research_assignment`, `inspect_research_assignment`, `answer_research_question`, `resume_research_assignment`, `stop_research_assignment`, `qualify_research_model`, `start_workshop_task`, `inspect_workshop_task`, `send_workshop_message`, `control_workshop_message`, `control_workshop_task`, `prepare_dataset`, `inspect_context_graph`, `capture_context` and `refresh_context_graph`.
+
+The `overmind://experiments/{experiment}` resource is removed; `overmind://experiments/{id}/automation` and `overmind://context/snapshots/{id}` are added.

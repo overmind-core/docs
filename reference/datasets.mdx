@@ -33,7 +33,7 @@ The Console lists one row per source workspace: the source dataset and the outpu
   <img src="/images/platform/datasets-inventory.jpg" alt="Dataset inventory with status, intent, use and source columns" />
 </Frame>
 
-The name shows Preparing while the [Console assistant](/how-to/use-assistant) works on the dataset. This comes from running work only; nothing labels a dataset between jobs.
+The name shows Preparing while the [Workshop agent](/how-to/use-assistant) works on the dataset. This comes from running work only; nothing labels a dataset between jobs.
 
 ## Source formats and limits
 
@@ -41,7 +41,7 @@ Read `overmind://dataset-upload` for the connected deployment's supported format
 
 Each XLSX sheet with a header row and data lands as its own dataset. The first non-empty row is the header. Formulas keep their source text and are not calculated; dates become ISO text and durations become seconds. Each row's `_overmind_evidence` names its sheet, its row and the cells that held a formula, an error, a date or a duration. A workbook is capped at 100 MiB, and at 512 MiB once expanded. Upload `.xlsx` files without gzip.
 
-When you drop several files to make a new dataset, files with the same column names land together and each other set of columns lands as its own dataset. Names are compared without case or order; a column of integers in one file and decimals in another stays one column. The first set keeps the dataset's name. Each landed dataset lists all of them in `source_spec.column_groups`, and **Home** adds each one to the new experiment as its own **Data** stage. A **Train + eval** split, or files added to an existing dataset, need files with one set of columns.
+When you drop several files to make a new dataset, files with the same column names land together and each other set of columns lands as its own dataset. Names are compared without case or order; a column of integers in one file and decimals in another stays one column. The first set keeps the dataset's name. Each landed dataset lists all of them in `source_spec.column_groups`, and the **Home** composer attaches each landed version to the request. A **Train + eval** split, or files added to an existing dataset, need files with one set of columns.
 
 Current document limits are 100 MiB and 2,000 PDF pages. A transfer accepts up to 100 ordered files and 2 GiB combined, still subject to each file's limit. `--json-rows-field` explicitly selects a top-level JSON array for a single file.
 

@@ -104,37 +104,31 @@ overmind dataset pipeline-download PACKAGE_ID --project-id PROJECT_ID --output p
 
 Upload accepts a directory or package archive and returns the package identity for `save_dataset_pipeline`. Directory uploads omit Python bytecode caches; unsupported files still fail. Read [Pipeline reference](/reference/pipelines) before authoring the manifest.
 
-## Your system
-
-```bash
-overmind run --step STEP_ID --entry app.agent:answer --concurrency 4 --json
-```
-
-Answers an experiment's **Your system** stage where your code runs. The function receives each row as a dict with `source_row` and returns its output; a row it raises on stays unmeasured. Only the outputs and the repository's commit, remote and dirty state are sent. The stage card and `inspect_experiment` give the step id. The server needs MCP contract 12.3.0 or later.
-
 ## Experiments
 
 ```bash
 overmind experiment create --flow flow.json --name "Refund triage" --project-id PROJECT_ID --json
 overmind experiment plan EXPERIMENT_ID --param epochs=2 --json
-overmind experiment start EXPERIMENT_ID --plan FINGERPRINT --param epochs=2 --watch --json
+overmind experiment start EXPERIMENT_ID --plan FINGERPRINT --param epochs=2 --max-hours 12 --watch --json
 ```
+
+These commands call the research experiment API.
 
 | Command | Purpose |
 | --- | --- |
-| `overmind experiment list` | The project's experiments, newest change first, 50 from `--offset`; `--search` matches the name |
-| `overmind experiment show EXPERIMENT_ID` | The flow, what a run still needs and the latest runs; `--revision` shows an earlier one |
-| `overmind experiment create` | Create an experiment; `--flow FILE` saves the file as revision 1 |
+| `overmind experiment list` | The project's experiments, newest change first; `--search` matches the name and `--page` selects the page |
+| `overmind experiment show EXPERIMENT_ID` | The flow, its nodes and the runs; `--revision` shows an earlier revision |
+| `overmind experiment create` | Create an experiment; `--flow FILE` saves the file as revision 1, with optional `--name` and `--objective` |
 | `overmind experiment revise EXPERIMENT_ID --flow FILE` | Save the file as the next revision; `--expected-version` refuses the save over a newer one |
-| `overmind experiment plan EXPERIMENT_ID` | Each stage's action and the plan fingerprint |
-| `overmind experiment start EXPERIMENT_ID` | Start a run of the plan named by `--plan`; without it, the command plans first |
-| `overmind experiment status RUN_ID` | The run and each stage's state |
-| `overmind experiment stop RUN_ID` | Stop the run and the work its stages started |
-| `overmind experiment message EXPERIMENT_ID TEXT` | Send a message to the experiment's agent |
+| `overmind experiment plan EXPERIMENT_ID` | Each node's action and reason, and the plan fingerprint; `--reuse-run` reuses an earlier run's unchanged results |
+| `overmind experiment start EXPERIMENT_ID` | Start a run of the plan named by `--plan`; without it, the command plans first. `--max-hours` (1 to 168) sets the run deadline |
+| `overmind experiment status RUN_ID` | The run and each node's state |
+| `overmind experiment stop RUN_ID` | Stop the run; each running node's work is cancelled at its next check |
+| `overmind experiment message EXPERIMENT_ID TEXT` | Send a message to the experiment's lead; it replies in the experiment's conversation |
 
-A flow file is one JSON object with `parameters`, `outputs` and `nodes`, as `inspect_experiment` returns it. `--param name=value` sets a run parameter; the value is read as JSON when it parses, so `--param epochs=2` is a number and `--param label=main` is text. `--watch` on `start` and `status` waits for the run to end and exits 1 unless it completed. `--request-key` on `create`, `revise`, `start` and `message` makes a retry return the first result.
+A flow file is one JSON object with `parameters`, `outputs` and `nodes`, as `show --json` returns it. `--param name=value` sets a run parameter; the value is read as JSON when it parses, so `--param epochs=2` is a number and `--param label=main` is text. `--watch` on `start` and `status` waits for the run to end and exits 1 unless it completed. `--request-key` on `create`, `revise`, `start` and `message` makes a retry return the first result.
 
-Runs start paid work. Review the plan, then pass its fingerprint to `start`: a run whose plan changed since the review is refused. A refused save or start prints the platform's reason, such as `train: hyperparameters has no setting training_type.` When `create` saves the experiment but the flow is refused, the error names the new experiment; fix the file and run `revise`.
+Runs start paid work. Review the plan, then pass its fingerprint to `start`: a run whose plan changed since the review is refused. A refused save or start prints the platform's reason.
 
 ## Connectors
 

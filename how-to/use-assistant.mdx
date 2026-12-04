@@ -1,52 +1,48 @@
 ---
-title: "Work with the Console assistant"
-description: "Prepare data in the Overmind Console with the assistant, without a connected coding agent, then continue the same work from your coding agent."
+title: "Prepare data with the Workshop agent"
+description: "Prepare a dataset in the Overmind Console with the Workshop agent and its per-dataset chat, then continue the same work from your coding agent."
 ---
 
 import { AgentPrompt } from "/snippets/agent-prompt.mdx";
 
-Use the assistant to prepare data in the Console without a connected coding agent. It calls the same platform tools as a coding agent over MCP and creates the same records: sources, retained packages, dataset versions and jobs.
+The Workshop agent prepares one dataset at a time without a connected coding agent. It explores the data with Python in its own sandbox, writes a retained package, and the platform runs that package and publishes the result as new versions, as in [Prepare data](/how-to/prepare-data). A coding agent over MCP reads and continues the same records.
 
-**What you get:** One experiment with its conversation, a retained transformation, published versions and a receipt for each job it started.
+**What you get:** the dataset's conversation, a retained transformation, published versions and a receipt for each job the agent started.
 
 ## 1. Start from a goal
 
-On **Home**, type the goal in **What do you want to work on?** and attach source files or an existing dataset. Each attached file opens a preview of its first rows; set its separator, encoding, header row or sheet there, then select **Continue**. Sending creates an [experiment](/how-to/run-experiments) and its assistant starts on your message once the files have landed. Files sent without a message land in a new experiment and start no assistant turn.
+Open the dataset and describe what the data should become in its chat: the target, the rows to keep and the consumer, such as training or evaluation. Each dataset has one conversation, shared by the project's members, and it continues across the agent's tasks. In an [experiment](/how-to/run-experiments), the lead hands data preparation to the Workshop agent in the same way and wires the published versions into its flow.
 
-On a dataset page, **Work on this dataset** starts an experiment that reads the dataset. Each experiment has one conversation, shared by the project's members. A teammate's message shows their email.
+From a coding agent, `start_workshop_task` starts a task with the dataset, an objective and a request key. Other datasets it names are pinned read-only as context.
 
 ## 2. Follow the work
 
-The assistant explores the data with Python in an isolated workspace and reports measured results as text, tables, charts and dataset versions. Each step shows one line that says what it does; open a step to read its code. To change data it writes a pipeline package and runs it on the platform, which publishes the result as new versions, as in [Prepare data](/how-to/prepare-data).
+The agent reports measured results as text, tables, charts and dataset versions. Each step shows what it does; open a step to read its code. A message you send while it works waits in a queue: edit it, remove it or move it before it is delivered. A delivered message does not change.
 
-<Frame caption="The assistant in an experiment: the request, the reading it took, one line for each step, and the published versions.">
-  <img src="/images/platform/assistant-conversation.jpg" alt="Assistant conversation with step summaries and published dataset versions" />
-</Frame>
-
-The work continues when you close the tab, also past one turn's 30 minutes: the next turn continues where the last stopped, for up to 4 hours after your last message. The page catches up when you return. The assistant keeps notes in the experiment (its plan, what it measured and open questions); open them with the notes button above the canvas.
-
-A message you send while the assistant works waits in a queue. Edit or delete your own queued messages, reorder the queue, or select **Send** to deliver a message at the next step. **Stop run** stops the assistant; jobs it started continue.
+Pause stops the task and resume continues it. Cancel ends it. The task's files stay, and remote compute that already started may finish.
 
 ## 3. Answer questions
 
-The assistant acts on the most likely meaning of a request and says which meaning it took. It asks when the evidence cannot decide: one question, with the option that works with the data as it is first. Answer in the conversation.
+The agent asks when the evidence cannot decide, and the task waits for your reply. Your next message continues the same task and its transcript. A message to a completed or cancelled task starts a new task, which reads the earlier conversation.
 
-A stage setting you chose (a dataset version, a model, a threshold) stays yours. When the assistant needs to change one, it proposes the change and the canvas shows it with **Approve** and **Deny**; nothing changes until you approve it. **Deny** asks what the assistant should do instead and sends your answer to it.
+A task ends `completed` with a publication or an answer, `blocked` when it waits for you, its model provider did not answer or it was stopped, or `cancelled`. When a provider failure leaves usage unknown, the task reports its token usage as unknown, never as zero.
 
 ## 4. Continue from your coding agent
 
-Everything the assistant makes is an ordinary project record. A [connected agent](/how-to/connect) reads the same dataset versions, retained packages and jobs over MCP:
+Everything the agent makes is an ordinary project record. A [connected agent](/how-to/connect) reads the same dataset versions, retained packages and tasks over MCP:
 
-<AgentPrompt text="Inspect the dataset the Console assistant prepared in our Overmind project. Show me the published versions, the retained transformation and anything it could not check." />
+<AgentPrompt text="Inspect the Workshop task on our support dataset in Overmind. Show me the published versions, the retained transformation and anything it could not check." />
 
-The assistant cannot reach your repository or machine. Training, evaluation, instrumentation and a model swap in your code stay with your coding agent.
+| Goal | MCP tools |
+| --- | --- |
+| Start a task | `start_workshop_task` |
+| Read the task, its recent actions and the chat | `inspect_workshop_task` |
+| Send a follow-up, answer a question or continue a settled conversation | `send_workshop_message` |
+| Edit, remove or move a queued message | `control_workshop_message` |
+| Pause, resume or cancel the task | `control_workshop_task` |
 
 ## Boundaries
 
-- A project has one workspace with no outbound network. It holds a read-only copy of each dataset version the assistant read, and each conversation, and each coding agent working in an experiment, has its own Python kernel and working folder. A final holdout's rows are never copied in.
-- A workspace stops after 60 idle minutes, and after 24 hours in any case. The next cell starts a new kernel with the same files and without the earlier Python variables.
-- Deleting a dataset, an experiment or a project deletes its files from the workspace. A dataset an experiment reads cannot be deleted until that experiment is. A workspace its project has not used for 7 days is deleted; the next cell copies in what it reads again.
-- The project's owner pays for the assistant: its model calls at the provider's price, and its workspace from start to stop, idle time included. The owner stays a member of the project.
-- A published version comes only from a saved package run by the platform, never from kernel output.
-- At most 3 assistant turns that no person started (run ends, triggers, continued work) run at once per project; your messages never wait.
-- The assistant never acts for an MCP connection.
+- Each task has its own network-blocked sandbox, started when the task first needs it and ended when the task settles. Its pinned inputs are read-only. Nothing in it reaches the platform or a model provider.
+- A published version comes only from a retained package run by the platform, the same path REST and MCP pipelines take, never from sandbox output.
+- The agent cannot reach your repository or machine. Training, evaluation, instrumentation and a model swap in your code stay with your coding agent.
