@@ -43,7 +43,7 @@ description: Definitions of terms used across Overmind, as they appear in the Co
 
 **Unbound span** — a span whose `overmind.capability.id` names no capability the project knows. It is stored and browsable, and binds retroactively when a later push makes the identity resolvable.
 
-**OTLP** — the OpenTelemetry wire protocol. Overmind ingests OTLP/HTTP **protobuf** at `POST /api/v1/traces`. See [Observability](/core/observability#the-otlp-endpoint).
+**OTLP** — the OpenTelemetry wire protocol. Overmind ingests OTLP/HTTP **protobuf** at `POST /v1/traces` (alias `/api/v1/traces`) on the collector. See [Observability](/core/observability#the-otlp-endpoint).
 
 **Connector** — a pull-based import from another tracing platform: Langfuse, LangSmith, Braintrust, or Galileo. Created with `overmind connector add` (provider credentials from env or a TTY prompt) or in the Console; the source project, capability mapping, and sync are MCP tools (`inspect_connectors`, `configure_connector`, `sync_connector`). Each runs a resumable historical backfill, then polls incrementally. See [Observability](/core/observability#getting-traces-in).
 
