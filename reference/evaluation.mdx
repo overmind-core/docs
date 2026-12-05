@@ -82,14 +82,14 @@ Shared selection fields are `dataset`, optional `cell` or displayed `version`, `
 | `is_baseline` | Marks the group's baseline |
 | `output_tokens` | Planned output reservation |
 
-`max_items` defaults to 100, bounded to 1–100,000. `sampling` is greater than zero and at most one. Launch returns one run per target with a shared group ID and the pinned cell.
+`max_items` defaults to 100, bounded to 1–100,000. `sampling` is greater than zero and at most one. Launch returns one run per target with a shared group ID and the pinned cell. REST `POST /api/eval-runs/` accepts a project-scoped `request_key`: an identical retry returns the same group, and a changed request with the same key is refused.
 
-Dataset answer scoring uses matrix rows with blank or `llm_call` span type, regardless of a live `span_name`. Runs freeze the selected matrix and explanation judge. The Console displays results; use MCP or REST for standalone launch.
+Dataset answer scoring uses matrix rows with blank or `llm_call` span type, regardless of a live `span_name`. Runs freeze the selected matrix. They also pin the Jev model, the explanation models (`judge_model` first) and the capability description they score with, and a relaunch keeps them; the run resource shows them as `judge_context`. The Console displays results; use MCP or REST for standalone launch.
 
 ## Comparison and health
 
-`compare_evaluations` accepts a run and optional baseline, defaulting to the completed baseline in its group. It returns paired count, wins/losses/ties, per-metric deltas and trust information.
+`compare_evaluations` accepts a run and optional baseline, defaulting to the completed baseline in its group. It returns paired count, wins/losses/ties, per-metric deltas and trust information. Each status is `improved`, `regressed`, `unchanged`, `added`, `removed` or `unmeasured`; `unmeasured` means that no row has a score in both runs.
 
-Scores, abstentions, technical errors, pending work and degraded generation remain distinct. Paired results use only rows both runs scored. Inspect missing coverage before interpreting the overall delta.
+Scores, abstentions, technical errors, pending work and degraded generation remain distinct. A row has one score per run. A row whose generation failed shows `error`; a row whose scoring failed shows `score_error`, and the next scoring attempt scores it again. Paired results use only rows both runs scored. Inspect missing coverage before interpreting the overall delta.
 
 Context estimates include reserved output for generation and explanations. Warnings are advisory; unknown capacity is not a confirmed overflow. At execution, rejected requests and exhausted grading attempts remain technical failures. Output-token exhaustion is inspectable and excluded from trusted quality aggregates where degraded.

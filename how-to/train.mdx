@@ -49,7 +49,7 @@ For an evidence-linked programme, save a training plan with task meaning and exa
 
 ## 3. Inspect preparation and forecast
 
-Use `estimate_finetune` for the selected model and recipe. Inspect hardware, rate fetch time, evidence, missing cost components and duration uncertainty. An unmeasured total is unknown, even when a GPU hourly rate is known.
+Use `estimate_finetune` for the selected model and recipe. Inspect hardware, rate fetch time, evidence, missing cost components and duration uncertainty. An unmeasured total is unknown, even when a GPU hourly rate is known. An estimate is not a charge: the job is charged for the container seconds its preparation, base download, training and publication use, also when it fails or is cancelled. See [Pricing](/reference/pricing).
 
 Explicit `prepare_training_data` creates a visible setup job and starts model-specific preprocessing. It does not admit GPU training. The preparation pins tokenization and source selections; a matching launch promotes that same job.
 
@@ -66,6 +66,10 @@ Example launch `hyperparameters` object:
 ```
 
 For `start_decision_job`, omit chat capability, eval-set, benchmark-model and group selections, and keep all four chat evaluation flags false. Its held-out probability comparison uses the [decision comparison workflow](/how-to/compare-decisions).
+
+To let the training agent set up and adjust the run, pass `execution_limits`; see [Monitor training](/how-to/monitor-training#give-a-run-to-the-training-agent).
+
+To try several recipes, call `start_training_campaign(run=..., trials=...)` with the same arguments. After each run ends the agent plans the next learning rate and epochs from the measured runs, or stops; the campaign keeps the run with the lowest development loss. Follow it with `get_job` and kind `training_campaign`; `cancel_training_campaign` ends it. In an experiment, a Train stage's **Trials** setting does the same.
 
 Inspect the returned job, requested and effective recipe, runtime identity and input pins. Reuse the same key with identical inputs after an uncertain response. A changed recipe under the same key conflicts.
 

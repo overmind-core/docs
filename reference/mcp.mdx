@@ -30,6 +30,8 @@ Account connections sign in with OAuth through the deployment's login and consen
 
 Read permission exposes inspection operations; writes require the operation's permission scope. Expiry, account state and membership continue to apply.
 
+`create_api_key` mints a key with the same choices as **Create API key** in the Console: name, description, expiry (30, 90, 180 or 365 days, or never) and project or account scope. The plaintext is in that response only. A project key mints keys for its own project only.
+
 ## Tool families
 
 This index identifies the entry points; it does not replace their schemas.
@@ -41,13 +43,16 @@ This index identifies the entry points; it does not replace their schemas.
 | Signals | `list_signals` | `set_signal_subscription` |
 | Instrumentation | `get_instrumentation_plan`, `verify_instrumentation` | Repository edits happen locally |
 | Sources | `list_datasets`, `inspect_dataset`, `query_dataset` | `start_dataset`, `create_dataset_from_traces`, `update_dataset`, `resume_dataset_import` |
-| Workshop | `inspect_dataset_workbench`, `validate_dataset_pipeline` | `save_dataset_pipeline`, `run_dataset_pipeline`, `cancel_dataset_pipeline_run`, `import_dataset_version` |
+| Workshop | `inspect_dataset_workbench`, `validate_dataset_pipeline` | `save_dataset_pipeline`, `run_dataset_pipeline`, `prepare_dataset`, `cancel_dataset_pipeline_run`, `import_dataset_version` |
+| Workshop agent | `inspect_workshop_task` | `start_workshop_task`, `send_workshop_message`, `control_workshop_message`, `control_workshop_task` |
 | Bindings | Workbench binding inspection | `save_dataset_pipeline_binding`, `set_dataset_pipeline_binding_state`, `run_dataset_pipeline_binding` |
 | Data roles | `explore_dataset`, workflow inspection | `derive_dataset`, `create_data_partition`, `retry_data_partition` |
 | Matrix evaluation | `check_evaluation_readiness`, `compare_evaluations` | `create_eval_matrix_row`, `revise_eval_matrix_row`, `delete_eval_matrix_row`, `create_eval_set`, `run_evaluation` |
 | Decision comparison | `list_decision_models`, `prepare_native_evaluation`, `inspect_native_evaluation` | `create_native_evaluation`, `launch_native_evaluation`, `pause_native_evaluation`, `resume_native_evaluation`, `cancel_native_evaluation` |
-| Training | `get_model_catalog`, `list_decision_training_models`, `check_finetune_readiness`, `estimate_finetune`, `inspect_training_progress` | `prepare_training_data`, `start_finetune`, `start_decision_job`, `cancel_finetune` |
-| Experiments | `inspect_experiment`, `plan_experiment_run`, `get_job` (`experiment_run`) | `create_experiment`, `revise_experiment`, `delete_experiment`, `start_experiment_run`, `control_experiment_run`, `configure_experiment_trigger`, `send_experiment_message` |
+| Training | `get_model_catalog`, `list_decision_training_models`, `check_finetune_readiness`, `estimate_finetune`, `inspect_training_progress` | `prepare_training_data`, `start_finetune`, `start_decision_job`, `control_training`, `start_training_campaign`, `cancel_training_campaign`, `cancel_finetune` |
+| Experiments | `inspect_experiment` (`plan=true` for the run plan) | `save_experiment_source`, `preview_experiment_cell`, `start_experiment_run`, `configure_experiment_trigger`, `submit_experiment_event` |
+| Research | `inspect_research_assignment` | `start_research_assignment`, `answer_research_question`, `resume_research_assignment`, `stop_research_assignment`, `qualify_research_model` |
+| Context | `inspect_context_graph` | `capture_context`, `refresh_context_graph` |
 | Training experiments | `list_model_workflows`, `prepare_training_experiment` | `save_training_plan`, `create_training_experiment`, `launch_training_experiment`, `create_training_profile` |
 | Performance | Workflow/job inspection | `measure_decision_performance`, `resume_decision_performance`, explicit `reuse_evaluation_predictions` |
 | Serving | Deployment resources, `get_model_swap_prompt`, `list_dedicated_gpus` | `deploy_finetune`, `retry_deployment`, `run_inference`, `set_active_model`, `set_benchmark_model`, `start_dedicated_deployment`, `update_dedicated_deployment`, `stop_dedicated_deployment` |
@@ -59,13 +64,13 @@ Preparation tools can create records or run preprocessing. An inspection-style n
 
 ## Credit reporting and task budgets
 
-Use `get_credit_balance` to read the connection owner's account balance, lifetime grants and spending, and usage by service. Account and project keys return account-wide figures; no `project_id` is required. Amounts are exact decimal strings in credits: 100 credits = 1 USD.
+Use `get_credit_balance` to read the connection owner's account balance, which can be negative, lifetime grants and spending, usage by service, and `background_paused`. Account and project keys return account-wide figures; no `project_id` is required. Amounts are exact decimal strings in credits: 100 credits = 1 USD. What is charged is on [Pricing](/reference/pricing).
 
 <AgentPrompt text="Check my Overmind credit balance. You have a budget of 500 credits for this task. Check estimated costs before launching paid work, monitor recorded spending, and stop before starting more work that would exceed the budget." />
 
-Save the initial report's `observed_at` and pass it as `since` on subsequent calls. `usage.spent_credits` reports account charges recorded since that timestamp, including charges without a project assignment. `usage.by_service` breaks down that spending. Balance, grants and lifetime spending stay account-wide lifetime totals. Purchases and grants do not reduce usage. Omit `since` for lifetime usage.
+Save the initial report's `observed_at` and pass it as `since` on subsequent calls. `usage.spent_credits` reports account charges recorded since that timestamp. `usage.by_service` breaks down that spending. Balance, grants and lifetime spending stay account-wide lifetime totals. Purchases and grants do not reduce usage. Omit `since` for lifetime usage.
 
-Reporting does not reserve credits or enforce a hard task cap. Concurrent spending within the reported scope is included; unposted charges and external coding-agent costs are excluded. Recorded usage can lag work already in progress. A zero recorded total does not establish that pending work is free. When `billing_enabled` is false, the deployment meters usage without enforcing a credit balance.
+Reporting does not reserve credits or enforce a hard task cap. A running container's charge grows each minute, and a model call that the provider prices later posts then. External coding-agent costs are not Overmind charges. Paid work you start needs a balance above zero; at zero, `background_paused` is true and scoring, signals and triggers wait. When `billing_enabled` is false, the deployment meters usage without enforcing a credit balance.
 
 Langfuse history imports expose cached progress through
 `get_job(kind="connector_sync", id=...)` at `details.sync.progress`, and through
@@ -99,6 +104,8 @@ prove the project is empty. See [Langfuse API history limits](https://langfuse.c
 | `overmind://deployments/{deployment}` | Serving identity, readiness and metrics |
 | `overmind://operations/{id}` | Recorded events and separate progress clocks |
 | `overmind://jobs/{kind}/{id}` | Workflow-specific job state |
+| `overmind://experiments/{id}/automation` | Trigger configuration and fires, with `cursor` and `limit` paging over retained receipts |
+| `overmind://context/snapshots/{id}` | A retained context snapshot's identity |
 
 Follow returned resource links for packages, revisions, bindings and data-first workflows. Their identifiers and pagination belong to the connected contract.
 
@@ -116,7 +123,7 @@ Tool errors include a structured code, message, retryability and field details w
 
 Prompts include `author-dataset-transformation`, `develop-model-from-data`, `investigate-capability`, `instrument-repository`, `prepare-evaluation`, `evaluate-change`, `finetune-capability`, `ship-model`, `upload-dataset-file`, `export-dataset`, `connect-traces` and `download-checkpoint`.
 
-The [Console assistant](/how-to/use-assistant) uses these same tools and never acts for an MCP connection.
+The platform's research and [Workshop agents](/how-to/use-assistant) call the same domain services directly and never act for an MCP connection.
 
 The CLI transfers bytes and runs local repository work. Provider secrets enter protected local configuration or the appropriate Console flow, not MCP tool arguments. See [Connect your coding agent](/how-to/connect).
 
@@ -159,12 +166,30 @@ a concurrent edit.
 ## Project credit attribution
 
 `get_credit_balance` reports account balance and usage by service.
-`get_credit_usage` pages posted charges owned by your account within the selected
-project, grouped by service and recorded training job. `training_experiment`
-filters linked training jobs; this is not a complete experiment bill.
-Missing job attribution remains null. Other members' charges, unposted usage
-and provider estimates are excluded. Neither tool enforces a spending cap.
+`get_credit_usage` pages the selected project's charges, grouped by service, cause
+(such as `eval_run` and its id), experiment and run, and filters by any of them.
+The project's owner pays for every charge. Neither tool enforces a spending cap.
 
 Retained intermediate checkpoints are discoverable with `list_objects(kinds=["checkpoint"])`,
 including checkpoints from jobs that later failed. Follow the returned checkpoint resource
 for its identity and training-job reference. Discovery does not certify serving readiness.
+
+## Contract 14.0.0
+
+Contract 14.0.0 replaces stage-flow experiments with research experiments. Check the version in `overmind://interface/current`. Removed tools and what replaces them:
+
+| Removed | Use instead |
+| --- | --- |
+| `create_experiment` | Send a request from **Home**, run `overmind experiment create`, or delegate a task with `start_research_assignment` |
+| `revise_experiment` | `save_experiment_source` for node source; `overmind experiment revise --flow FILE` for a whole flow |
+| `delete_experiment` | Delete the experiment in the Console |
+| `plan_experiment_run` | `inspect_experiment(plan=true)` |
+| `control_experiment_run` | `stop_research_assignment` stops a run, which is a research assignment; to run failed nodes again, start the plan with `reuse_run` and `rerun_from` |
+| `send_experiment_message` | `answer_research_question` for a lead's question; `overmind experiment message` or the Console chat for other messages |
+| `run_python` | `preview_experiment_cell` runs one retained Python cell on exact inputs; `start_workshop_task` hands data work to the Workshop agent |
+
+Changed tools: `start_experiment_run` takes the `revision` and `plan_fingerprint` from `inspect_experiment(plan=true)`, a `request_key` and an optional `operator` (`suggest` or `remediate`). `inspect_experiment` adds the run plan, source reads by node and file, automation, scientific decisions and the operator's journal. `configure_experiment_trigger` takes `operation` (`create`, `update` or `disable`) and a payload whose settings carry the trigger's source, target, instruction and execution mandate.
+
+Added tools: `save_experiment_source`, `preview_experiment_cell`, `submit_experiment_event`, `start_research_assignment`, `inspect_research_assignment`, `answer_research_question`, `resume_research_assignment`, `stop_research_assignment`, `qualify_research_model`, `start_workshop_task`, `inspect_workshop_task`, `send_workshop_message`, `control_workshop_message`, `control_workshop_task`, `prepare_dataset`, `inspect_context_graph`, `capture_context` and `refresh_context_graph`.
+
+The `overmind://experiments/{experiment}` resource is removed; `overmind://experiments/{id}/automation` and `overmind://context/snapshots/{id}` are added.
