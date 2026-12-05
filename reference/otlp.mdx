@@ -47,6 +47,6 @@ For OpenRouter Broadcast, add an OpenTelemetry Collector destination with the AP
 
 Span identity can override resource identity for applications serving multiple capabilities. Unknown capabilities are stored as unbound; ingestion does not create a capability.
 
-Trace ingest and stored-evidence reads do not require remaining model credits. Model-backed scoring is a separate operation.
+Trace ingest and stored-evidence reads are not charged. Model-backed scoring of the spans you send is charged to the project at the model provider's price; at zero credits it waits and resumes after a top-up. See [Pricing](/reference/pricing).
 
 See [Instrument an application](/how-to/instrument) for setup and [How evaluation works](/explanation/evaluation) for scoring semantics.

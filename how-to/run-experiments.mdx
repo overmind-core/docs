@@ -55,6 +55,8 @@ A trigger starts work on an experiment from an event. Its source is a schedule, 
 | `wake` | Sends the instruction to one named running assignment |
 | `run` | Runs a pinned flow revision; needs acting authority |
 
+A trigger with a spend cap stops sending once the experiment's research charges since the trigger was made reach the cap.
+
 Each trigger carries an execution mandate: its authority (`observe` permits reading and authoring only; `act` permits work), the operations it allows, the sources it grants and its constraints. Every assignment a trigger starts stays inside that mandate. An event supplies evidence, never authority: a repeated or suppressed event starts no new work. Each fire keeps the exact trigger version and the evidence that caused it. Final qualification freezes later adaptive work across the experiment, so a trigger cannot reopen a locked selection.
 
 ## From a coding agent

@@ -49,7 +49,7 @@ For an evidence-linked programme, save a training plan with task meaning and exa
 
 ## 3. Inspect preparation and forecast
 
-Use `estimate_finetune` for the selected model and recipe. Inspect hardware, rate fetch time, evidence, missing cost components and duration uncertainty. An unmeasured total is unknown, even when a GPU hourly rate is known.
+Use `estimate_finetune` for the selected model and recipe. Inspect hardware, rate fetch time, evidence, missing cost components and duration uncertainty. An unmeasured total is unknown, even when a GPU hourly rate is known. An estimate is not a charge: the job is charged for the container seconds its preparation, base download, training and publication use, also when it fails or is cancelled. See [Pricing](/reference/pricing).
 
 Explicit `prepare_training_data` creates a visible setup job and starts model-specific preprocessing. It does not admit GPU training. The preparation pins tokenization and source selections; a matching launch promotes that same job.
 

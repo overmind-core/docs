@@ -11,7 +11,7 @@ Use this after [connecting Overmind](/how-to/connect). Supply or select the name
 
 ## Chat completions
 
-The OpenAI-compatible base is `API_URL/api/v1`. Authentication accepts an authorized Overmind API key.
+The OpenAI-compatible base is `API_URL/api/v1`. Authentication accepts an authorized Overmind API key. A frontier model call is charged to the key's project; with an account key that reaches several projects, name it in the `X-Overmind-Project` header.
 
 ```python
 import os
