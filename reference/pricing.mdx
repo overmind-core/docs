@@ -25,9 +25,9 @@ The project's owner pays for all the project's work. Each charge also records wh
 
 | Work | Provider | Unit | Price |
 | --- | --- | --- | --- |
-| Model calls: the assistant, live scoring and explanations, trajectory scores, signals, evaluation judging and generation, judge fallback, capability task classification, the `/api/v1/chat/completions` and `/api/v1/systemone` gateways | OpenRouter | One generation | What OpenRouter billed for it (`usage.cost`) |
+| Model calls: the research agents, the assistant, live scoring and explanations, trajectory scores, signals, evaluation judging and generation, judge fallback, capability task classification, the `/api/v1/chat/completions` and `/api/v1/systemone` gateways | OpenRouter | One generation | What OpenRouter billed for it (`usage.cost`) |
 | Training, training preparation, base model download, publication (merge, FP8, archive, adapter copy), serving and pre-warm, dedicated GPUs, decision evaluation and decision performance | Modal | Container seconds | Modal's live rates for each GPU, each CPU core and each GiB of memory the container holds, at least what it requested |
-| The assistant's and your coding agent's Python workspace | Modal | Sandbox seconds | Modal's measured cost for the sandbox |
+| The research agents' and the assistant's Python workspaces | Modal | Sandbox seconds | Modal's measured cost for the sandbox |
 
 A container that serves several deployments at once, such as a shared serverless GPU, divides each minute among them by the seconds their requests ran. Time with no request goes to the deployment it served last.
 
@@ -40,6 +40,7 @@ These are not charged:
 - Storage: Modal volumes and S3 checkpoints and archives. Overmind measures them.
 - Compute on Overmind's own servers: dataset pipelines, OCR, data exploration and background workers.
 - The Modal gateways that route requests to serving containers.
+- The Workshop agent's model calls and its sandbox.
 - Card fees for credit purchases.
 
 ## When credits run out
@@ -54,7 +55,7 @@ A judge call that OpenRouter bills at $0.0004 is 0.04 credits.
 
 ## Read your charges
 
-- Console: **Settings** › **Usage history** lists each charge with its cause, quantity × unit price and who started it, filtered by project, experiment and service. An experiment's **Notes and spend** shows the credits charged to that experiment.
+- Console: **Settings** › **Usage history** lists each charge with its cause, quantity × unit price and who started it, filtered by project, experiment and service.
 - MCP: `get_credit_balance` and `get_credit_usage`. See [MCP](/reference/mcp#credit-reporting-and-task-budgets).
 - CLI: `overmind credits balance` and `overmind credits usage`. See [CLI](/reference/cli).
 

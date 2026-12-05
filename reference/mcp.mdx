@@ -30,6 +30,8 @@ Account connections sign in with OAuth through the deployment's login and consen
 
 Read permission exposes inspection operations; writes require the operation's permission scope. Expiry, account state and membership continue to apply.
 
+`create_api_key` mints a key with the same choices as **Create API key** in the Console: name, description, expiry (30, 90, 180 or 365 days, or never) and project or account scope. The plaintext is in that response only. A project key mints keys for its own project only.
+
 ## Tool families
 
 This index identifies the entry points; it does not replace their schemas.

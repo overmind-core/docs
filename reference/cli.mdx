@@ -44,6 +44,8 @@ Never copy a saved credential to a different URL to work around a connection err
 
 Clients include `cursor`, `claude`, `opencode` and `codex`. An explicit `--api-url` pins the destination. `--env local` is for development of a self-hosted installation; ordinary Cloud setup does not require it.
 
+`overmind chassis --language` takes `python` or `typescript` (JavaScript included); without it the repository's majority language is scanned.
+
 `/overmind setup` is a coding-agent workflow, not a shell subcommand. It runs discovery, authors the manifest and syncs it. There is no `overmind scan` command. `sync down` changes the local manifest; review local edits before pulling.
 
 ## Dataset upload
