@@ -74,3 +74,11 @@ Use the [connection checks](/how-to/connect) to verify MCP and local file transf
 Retain persistent database and source storage, back up before migrations, and deploy the worker releases required by the API. Running jobs retain their pinned runtime; changing local source does not change an already deployed provider worker.
 
 The platform repository's `AGENTS.md`, `.env.example` and deployment files are the operational source of truth. [Licensing](/reference/licensing) describes the AGPL platform and MIT SDK scope.
+
+### Temporarily suspend experiment operators
+
+Set `EXPERIMENT_OPERATOR_ENABLED=0` in the environment file used by your backend services, then recreate those services with your deployment’s existing Compose configuration. The default is `1`. Apply the setting to the API and every backend worker.
+
+While disabled, new runs do not create background operators, existing operator executors stop, and operator model and tool calls are refused. Their conversations remain stored. Flow execution, experiment chat agents and Data Workshop remain enabled.
+
+Set `EXPERIMENT_OPERATOR_ENABLED=1` and recreate the backend services to resume existing operators within their original execution deadlines. Suspension does not extend those deadlines. Runs started while operators were disabled do not create an operator retroactively.
