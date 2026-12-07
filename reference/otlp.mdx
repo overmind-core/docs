@@ -23,6 +23,12 @@ There is no JavaScript tracing SDK in the current platform. Use an OpenTelemetry
 
 An explicit `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` includes the complete path. A generic exporter base endpoint may append its own `/v1/traces`; verify the actual request path instead of appending twice.
 
+## Direct collector limits
+
+The Rust collector accepts OTLP/HTTP JSON as well as protobuf. Its ingest endpoints limit HTTP bodies to 32 MiB and decompressed bodies to 64 MiB.
+
+JSON exports are limited to 1,000,000 values in total, counting objects, arrays and scalar values across the entire document, including unknown fields. Split an export into smaller batches if the collector rejects it for exceeding a limit. The JSON value limit does not apply to protobuf exports.
+
 ## Identity and evidence
 
 | Attribute | Purpose |
