@@ -25,7 +25,11 @@ Store the plaintext returned at creation in a secret manager or protected local 
 
 ## Share project access
 
-Use the project's membership controls. Account membership determines which projects an account connection can discover and use. Keep each client operation explicitly project-scoped; another chat's choice does not select a project for this one.
+On the project page, paste email addresses into **Invite people**. Existing members and pending invitations are left out; invalid addresses stay editable. The members list includes invitations and lets you search, remove members or revoke an invitation. All members have full project access.
+
+Non-owner members can choose **Leave project** and confirm the loss of access. The project and its resources remain available to other members. Owners cannot leave because they fund the project.
+
+Account membership determines which projects an account connection can discover and use. Keep each client operation explicitly project-scoped; another chat's choice does not select a project for this one.
 
 Use the deployment's supported invitation flow for a new member. Self-hosted email/password authentication and hosted Clerk sign-in are different login configurations; API keys are the common programmatic path.
 
@@ -36,3 +40,7 @@ Create and install the replacement credential in the systems that need it, verif
 For repository setup, the CLI protects credential-bearing files and refuses to write a key into a tracked file. Keep the manifest's identity metadata separate from `.overmind/credentials.toml`.
 
 See [API authentication](/reference/api#authentication) for headers and [Connect your coding agent](/how-to/connect) for endpoint-bound local configuration.
+
+## Console shortcuts
+
+Hold Command on macOS, or Control elsewhere, to reveal available shortcut badges. Press the displayed modifier and letter together to navigate. Shortcuts leave text editing and open dialogs alone. Search opens with Command+K on macOS or Control+K elsewhere.
