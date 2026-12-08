@@ -80,4 +80,8 @@ The `assistant` worker runs the assistant's turns, such as its first pass on a d
 
 With `STRIPE_SECRET_KEY` configured, new accounts receive signup credits, credit purchases go through Stripe Checkout and the remaining-credit gate applies. Without it, usage is still metered on the ledger, without the gate. Native coding-agent usage belongs to its external environment. What the ledger charges is on [Pricing](/reference/pricing).
 
+The Console's Settings page shows recorded spend by platform service over 7, 30 or 90 days. Select a service to isolate it; inspect a day to see its recorded charges. Purchases and grants are excluded from spend. Container charges are apportioned across their recorded running interval; other charges use their posting date.
+
+Monthly budget alerts are saved per account and reset at the start of each UTC calendar month. Set the budget in credits and adjust its percentage thresholds. Alerts appear on the billing page; they do not send email or pause work. Credit purchases require an explicit Stripe Checkout. Automatic reload is not enabled.
+
 Use one `OPENROUTER_API_KEY` per environment: the daily provider check compares that key's usage with the environment's ledger. Modal reports from containers reach the API through the `overmind-container-meter` Dict of `MODAL_ENVIRONMENT`.

@@ -48,6 +48,16 @@ The before/after names identify model snapshots; consult the job's stages for ac
 
 ## Development monitoring
 
+The Console keeps four metric cards visible: training loss, development loss and two task metrics. Decision runs show accuracy and probability error, or mean-score error when that is the measured target. Other runs show task pass rate and task accuracy when available. Missing measurements stay unknown.
+
+The **Change impact** panel compares the starting model with the latest completed development checkpoint while training is active. For successful runs it uses the reload-verified saved checkpoint, which may be earlier than the last training step. Missing saved-checkpoint identity or incomparable evidence prevents an overall verdict. The band is the observed checkpoint range, not a confidence interval.
+
+Whole-run trend is separate from before/after performance. A recovering model can remain below its starting performance. Trends require at least five complete comparable checkpoints with the same sample, policy and training attempt. Individual agent steps apply the same assessment to evidence available at that point.
+
+Expand **Training agent** for checkpoint activity and reasoning. **Execution log** opens one scrollable panel with retained platform events and provider output. Unavailable output stays explicit; logs do not determine model quality. Agents can request the same provider tail with `inspect_training_progress(job=..., include_logs=true)` without starting compute. Default inspection reads retained data only.
+
+`set_training_supervision(job=..., enabled=...)` controls new reviews and actions within the existing run limits. History remains; already pending actions may finish.
+
 Monitoring is frozen with readiness, preparation, estimates and launch. Supported schedules are adaptive, steps, epoch and off. Adaptive cadence uses measured optimization/check time, not quality-driven recipe changes.
 
 Manifest-bound samples and check identities remain inspectable. Development-loss selection, generation selection and early stopping are explicit opt-ins. `selection: "generation"` keeps the verified checkpoint with the best probe pass rate and runs the probe at every check. A reload-verified checkpoint is not proof of full optimizer resume.
