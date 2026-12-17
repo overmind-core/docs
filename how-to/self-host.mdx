@@ -45,7 +45,7 @@ docker compose ps
 curl --fail http://localhost:8000/health
 ```
 
-Compose includes the API, frontend, Postgres, Redis, seven Celery worker profiles, beat, the isolated sandbox and Grafana. The frontend is served at [localhost:5173](http://localhost:5173); a separate frontend development server is not required for this Compose setup.
+Compose includes the API, frontend, Postgres, Redis, the worker, the isolated sandbox and Grafana. The frontend is served at [localhost:5173](http://localhost:5173); a separate frontend development server is not required for this Compose setup.
 
 If a service fails, inspect its logs, for example:
 
@@ -72,5 +72,7 @@ Use the [connection checks](/how-to/connect) to verify MCP and local file transf
 ## Operate and update
 
 Retain persistent database and source storage, back up before migrations, and deploy the worker releases required by the API. Running jobs retain their pinned runtime; changing local source does not change an already deployed provider worker.
+
+An installation that ran Celery workers needs one step after its migrations: `python manage.py seed_jobs` gives each unfinished import, run and deployment its background job. Running it again changes nothing.
 
 The platform repository's `AGENTS.md`, `.env.example` and deployment files are the operational source of truth. [Licensing](/reference/licensing) describes the AGPL platform and MIT SDK scope.

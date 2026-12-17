@@ -60,13 +60,20 @@ Local frontend overrides belong in `.env.development.local`; the repository's en
 
 ## Workers and sandbox
 
-Compose has seven Celery worker/queue profiles: `control`, `io`, `io_traces`, `batch`, `landing`, `interactive` and `assistant`. Trace scoring is isolated from file landing and interactive preparation. Waiting jobs do not imply that their execution attempt has started.
+One `worker` service runs every background job. Jobs are rows in Postgres, so a job exists only if the work that asked for it was saved. Waiting jobs do not imply that their execution attempt has started.
 
-Document parsing and retained Python packages execute through the isolated sandbox. It has no platform credentials, shared application media mount or outbound network. The landing worker streams retained bytes and receives progress; unavailable parsing does not fall back to application-process execution.
+| Variable | Purpose |
+| --- | --- |
+| `REDIS_URL` | Redis for live streams and locks. It replaces `CELERY_BROKER_URL` and `CELERY_RESULT_BACKEND`. |
+| `POSTGRES_LISTEN_HOST` | The database's own address. Set it when `POSTGRES_HOST` is a connection pooler, which cannot carry `LISTEN`. |
+| `WORKER_COMPUTE` | The processes for file landings and other data work, one entry each: `interactive,batch`. `+` joins both kinds in one process. |
+| `WORKER_COMPUTE_MEMORY_MB` | The memory at which one of those processes is stopped and its job starts again. |
+
+Document parsing and retained Python packages execute through the isolated sandbox. It has no platform credentials, shared application media mount or outbound network. The worker streams retained bytes and receives progress; unavailable parsing does not fall back to application-process execution.
 
 `WORKSHOP_PROJECT_CONCURRENCY` bounds per-project interactive execution. Shared admission and observed capacity govern landing. A nonzero `DATASET_IMPORT_MAX_QUEUE_SECONDS` expires imports that wait longer; the default `0` never expires them. Do not change queue topology merely to clear a slow job without understanding its resource limits.
 
-The `assistant` worker runs the assistant's turns, such as its first pass on a dataset created with an intent or a brief. The `research-agent` and `workshop-agent` services run the research and [Workshop agents](/how-to/use-assistant) as Temporal workflows on the server at `TEMPORAL_ADDRESS`, in `TEMPORAL_NAMESPACE`; `TEMPORAL_API_KEY` connects to Temporal Cloud and turns TLS on. `RESEARCH_EXECUTOR` selects where a research agent's executor runs: `modal` (a Modal Sandbox, the default) or `docker` (the local engine at `RESEARCH_DOCKER_SOCKET`, for development). `WORKSPACE_PROVIDER` selects where its project workspaces run. `modal`, the default, gives each project its own Modal sandbox in `MODAL_ENVIRONMENT`, which is then required; `MODAL_WORKSPACE_REGION` names the Modal region they start in, and with no room there they start in any region. `native` keeps them on the sandbox service's `workspaces` volume, supports one sandbox server and needs no network access. `manage.py check_workspaces` runs the workspace contract on the selected provider.
+The `research-agent` and `workshop-agent` services run the research and [Workshop agents](/how-to/use-assistant) as Temporal workflows on the server at `TEMPORAL_ADDRESS`, in `TEMPORAL_NAMESPACE`; `TEMPORAL_API_KEY` connects to Temporal Cloud and turns TLS on. `RESEARCH_EXECUTOR` selects where a research agent's executor runs: `modal` (a Modal Sandbox, the default) or `docker` (the local engine at `RESEARCH_DOCKER_SOCKET`, for development). `WORKSPACE_PROVIDER` selects where its project workspaces run. `modal`, the default, gives each project its own Modal sandbox in `MODAL_ENVIRONMENT`, which is then required; `MODAL_WORKSPACE_REGION` names the Modal region they start in, and with no room there they start in any region. `native` keeps them on the sandbox service's `workspaces` volume, supports one sandbox server and needs no network access. `manage.py check_workspaces` runs the workspace contract on the selected provider.
 
 `ASSISTANT_COMPACT_TOKENS` sets the prompt size above which the older conversation is summarised.
 
@@ -79,5 +86,9 @@ The `assistant` worker runs the assistant's turns, such as its first pass on a d
 ## Metering and billing
 
 With `STRIPE_SECRET_KEY` configured, new accounts receive signup credits, credit purchases go through Stripe Checkout and the remaining-credit gate applies. Without it, usage is still metered on the ledger, without the gate. Native coding-agent usage belongs to its external environment. What the ledger charges is on [Pricing](/reference/pricing).
+
+The Console's Settings page shows recorded spend by platform service over 7, 30 or 90 days. Select a service to isolate it; inspect a day to see its recorded charges. Purchases and grants are excluded from spend. Container charges are apportioned across their recorded running interval; other charges use their posting date.
+
+Monthly budget alerts are saved per account and reset at the start of each UTC calendar month. Set the budget in credits and adjust its percentage thresholds. Alerts appear on the billing page; they do not send email or pause work. Credit purchases require an explicit Stripe Checkout. Automatic reload is not enabled.
 
 Use one `OPENROUTER_API_KEY` per environment: the daily provider check compares that key's usage with the environment's ledger. Modal reports from containers reach the API through the `overmind-container-meter` Dict of `MODAL_ENVIRONMENT`.
