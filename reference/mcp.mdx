@@ -174,9 +174,13 @@ Retained intermediate checkpoints are discoverable with `list_objects(kinds=["ch
 including checkpoints from jobs that later failed. Follow the returned checkpoint resource
 for its identity and training-job reference. Discovery does not certify serving readiness.
 
+## Contract 15.0.0
+
+Contract 15.0.0 names a session by the `conversation.id` its spans carry, in the `session` filter of `query_traces` and in `overmind://sessions/{session}`. The resource returns `id`, `capability`, `trace_count`, `traces` and `started_at`; `external_id`, `name` and `created_at` are removed.
+
 ## Contract 14.0.0
 
-Contract 14.0.0 replaces stage-flow experiments with research experiments. Check the version in `overmind://interface/current`. Removed tools and what replaces them:
+Contract 14.0.0 replaces stage-flow experiments with research experiments. The connected version is in `overmind://interface/current`. Removed tools and what replaces them:
 
 | Removed | Use instead |
 | --- | --- |
