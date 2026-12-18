@@ -37,14 +37,12 @@ API keys are managed under `/api/auth/api-keys/`, with calling-key inspection at
 | Agent map | `/api/agent/` |
 | Capabilities | `/api/capabilities/` |
 | Repository sync | `GET` / `POST /api/v1/sync` |
-| Traces | `/api/traces/` |
-| Sessions | `/api/sessions/` |
+| One trace with its spans, scores and usage | `GET /api/traces/{trace_id}/` |
+| Trace lists, sessions and signals | `/api.v1.TraceService/ListTraces`, `/ListSessions`, `/api.v1.SignalService/ListSignalEvents` |
 | OTLP ingest (protobuf or JSON) | `POST /api/v1/traces` |
-| Signal definitions/settings | `/api/signal-subscriptions/` |
-| Observed signals | `/api/signal-events/` |
 | Tracing connectors | `/api/connector-credentials/` |
 
-Trace list/detail are backed by spans, not a separate Trace table. The current API has no task-execution, behaviour or verdict resource families.
+The `/api.v1.*` paths are Connect RPCs on the trace collector: send `POST` with a JSON body, your credential and an `X-Project-Id` header. A trace is the spans that share a trace ID, and a session is the traces that share a `conversation.id`. The current API has no task-execution, behaviour or verdict resource families.
 
 ## Data and preparation
 
