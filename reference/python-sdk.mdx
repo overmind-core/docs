@@ -27,7 +27,7 @@ import overmind
 overmind.init(
     service_name="support-service",
     overmind_base_url="https://api.overmindlab.ai",
-    capability_id="support-triage",
+    capability_id="<capability-uuid>",
     providers="auto",
 )
 ```
@@ -39,7 +39,7 @@ overmind.init(
 | `project_id` | Project attribution, particularly for account-scoped credentials |
 | `service_name` | `service.name` resource attribute |
 | `environment` | Deployment environment label |
-| `capability_id` | UUID or slug sent as `overmind.capability.id` |
+| `capability_id` | The capability's UUID, sent as `overmind.capability.id`. `overmind sync` writes it to `overmind.toml` as `id`. A name or slug does not bind |
 | `capability` | Display label only |
 | `providers` | `"auto"` or selected installed provider instrumentors; omission enables none |
 | `redact_keys` | Additional case-insensitive dictionary keys to redact |
