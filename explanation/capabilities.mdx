@@ -23,7 +23,7 @@ The saved repository snapshot identifies the checkout at scan time. Sync time is
 
 ## Stable identity
 
-Telemetry binds through `overmind.capability.id`, using a known UUID or slug. A display name is not the binding key. Ingest stores unknown identities as unbound rather than creating a capability from an arbitrary span.
+Telemetry binds through `overmind.capability.id`, using a current capability's UUID. A slug or display name does not bind. Ingest stores unknown identities as unbound rather than creating a capability from an arbitrary span.
 
 A scan that omits a capability makes it leftover and keeps its data. An explicit deletion removes it from current identity lookup while preserving historical evidence. Stable slugs allow display-name changes without changing identity.
 
