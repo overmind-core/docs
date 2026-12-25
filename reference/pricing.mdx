@@ -1,6 +1,6 @@
 ---
 title: "Pricing"
-description: "What Overmind charges in credits at the provider's own price, who pays, what is included, what happens when credits run out and how to read each charge."
+description: "What Overmind charges for, who pays, what happens when credits run out and how to read each charge."
 ---
 
 import { AgentPrompt } from "/snippets/agent-prompt.mdx";
@@ -8,10 +8,6 @@ import { AgentPrompt } from "/snippets/agent-prompt.mdx";
 Use this after [connecting Overmind](/how-to/connect). Your coding agent reads the same charges through MCP.
 
 <AgentPrompt text="Show what my Overmind project spent this week, grouped by what caused each charge, and name anything that was charged to the project rather than to one experiment." />
-
-## The rule
-
-Every cost a provider bills Overmind for your project's work is a charge on your ledger, at the provider's price with no markup, with what caused it. What Overmind absorbs is named on this page.
 
 ## Units
 
@@ -23,40 +19,26 @@ The project's owner pays for all the project's work. Each charge also records wh
 
 ## What is charged
 
-| Work | Provider | Unit | Price |
-| --- | --- | --- | --- |
-| Model calls: the research agents, the assistant, the Workshop agent, live scoring and explanations, trajectory scores, signals, evaluation judging and generation, judge fallback, capability task classification, the `/api/v1/chat/completions` and `/api/v1/systemone` gateways | OpenRouter | One generation | What OpenRouter billed for it (`usage.cost`) |
-| Training, training preparation, base model download, publication (merge, FP8, archive, adapter copy), serving and pre-warm, dedicated GPUs, decision evaluation and decision performance | Modal | Container seconds | Modal's live rates for each GPU, each CPU core and each GiB of memory the container holds, at least what it requested |
-| The research agents' and the assistant's Python workspaces | Modal | Sandbox seconds | Modal's measured cost for the sandbox |
+| Work | Charged by |
+| --- | --- |
+| Model calls: the research agents, the assistant, the Workshop agent, live scoring and explanations, trajectory scores, signals, evaluation judging and generation, judge fallback, capability task classification, the `/api/v1/chat/completions` and `/api/v1/systemone` gateways | Each call |
+| Training, training preparation, base model download, publication, serving and pre-warm, dedicated GPUs, decision evaluation and decision performance | GPU, CPU and memory, by the second |
+| The research agents' and the assistant's Python workspaces | Running time |
 
-A container that serves several deployments at once, such as a shared serverless GPU, divides each minute among them by the seconds their requests ran. Time with no request goes to the deployment it served last.
+Deployments on a shared serverless GPU split its time by the seconds their requests ran. Time with no request goes to the deployment it served last.
 
-Failed and cancelled work is charged for what ran. A model call that the provider prices later, such as a stream that was cut off, posts once it is priced.
+Failed and cancelled work is charged for what ran. Some model calls post later, such as a stream that was cut off.
 
-## What is included
+## Before you start
 
-These are not charged:
-
-- Storage: Modal volumes and S3 checkpoints and archives. Overmind measures them.
-- Compute on Overmind's own servers: dataset pipelines, OCR, data exploration and background workers.
-- The Modal gateways that route requests to serving containers.
-- The Workshop agent's model calls and its sandbox.
-- Card fees for credit purchases.
+A dedicated endpoint shows its rate in credits per GPU-hour before it starts. For training, ask your agent for an estimate. See [Train a model](/how-to/train).
 
 ## When credits run out
 
 Paid work that a person or agent starts needs a balance above zero. Work that is running finishes and is charged, so a balance can go below zero; the Console shows the negative balance. At zero or below, background work shows **Paused: credits needed**: live scoring, signals, trajectory scores and experiment triggers wait, and resume after a top-up.
 
-## Examples
-
-At an H100 rate of $3.95 per hour, one GPU-hour is 395 credits. A training container with one H100, 8 CPU cores and 32 GiB of memory for 30 minutes is charged 0.5 × (H100 rate + 8 × CPU rate + 32 × memory rate), at the rates Modal publishes when the minute is charged.
-
-A judge call that OpenRouter bills at $0.0004 is 0.04 credits.
-
 ## Read your charges
 
-- Console: **Settings** › **Usage history** lists each charge with its cause, quantity × unit price and who started it, filtered by project, experiment and service.
-- MCP: `get_credit_balance` and `get_credit_usage`. See [MCP](/reference/mcp#credit-reporting-and-task-budgets).
-- CLI: `overmind credits balance` and `overmind credits usage`. See [CLI](/reference/cli).
-
-Every day Overmind compares the ledger with what Modal and OpenRouter billed for the environment and investigates a difference above 2%. The check never changes your ledger.
+- Console: **Settings** › **Usage history** lists the time, service, project and amount of each charge.
+- MCP: `get_credit_usage` groups charges by service, cause, experiment and run, and `get_credit_balance` reads the balance. See [MCP](/reference/mcp#credit-reporting-and-task-budgets).
+- CLI: `overmind credits usage` lists each charge with its cause, and `overmind credits balance` reads the balance. See [CLI](/reference/cli).
