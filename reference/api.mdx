@@ -54,9 +54,6 @@ The `/api.v1.*` paths are Connect RPCs on the trace collector: send `POST` with 
 | Retained packages | `/api/dataset-pipeline-packages/` |
 | Recipe revisions | `/api/dataset-pipelines/` |
 | Bindings | `/api/dataset-pipeline-bindings/` |
-| Exploration | `/api/data-explorations/` |
-| Group-preserving partitions | `/api/data-partitions/` |
-| Assistant conversations | `/api/assistant-threads/` |
 
 Dataset actions expose source/cell inspection, rows, export, workbench and pipeline execution. New recipes require a retained package. Use the CLI for local byte transfer rather than manually reconstructing its resumable protocol.
 
@@ -69,21 +66,16 @@ Dataset actions expose source/cell inspection, rows, export, workbench and pipel
 | Eval runs | `/api/eval-runs/` |
 | Run rows | `/api/eval-run-rows/` |
 | Score history | `/api/eval-scores/` |
-| Training preparations | `/api/training-preparations/` |
 | Training jobs | `/api/finetuning-jobs/` |
-| Decision job identity | `/api/decision-jobs/` |
-| Decision catalogue | `/api/decision-models/` |
-| Task training plans | `/api/training-plans/` |
 | Saved training experiments | `/api/training-experiments/` |
 | Native comparisons | `/api/native-evaluations/` |
-| Decision performance workloads | `/api/decision-performance/` |
 | Deployments | `/api/deployed-models/` |
 | Durable deployment inference | `/api/deployed-models/{deployment_id}/inference/` |
 | Inference receipts | `/api/inference-requests/{request_id}/` |
 | Chat completions/model catalogue | `/api/v1/chat/completions`, `/api/v1/models` |
 | Typed system-one inference | `/api/v1/systemone` |
 
-Read the operation schema to distinguish saving, preparation and launch. A saved training experiment or native comparison draft does not start provider work.
+Exploration, partitions, training preparation, training plans and decision training run through [MCP](/reference/mcp). Read the operation schema to distinguish saving, preparation and launch. A saved training experiment or native comparison draft does not start provider work.
 
 ## Errors and pagination
 
