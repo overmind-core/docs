@@ -21,10 +21,15 @@ These states are related, but none substitutes for the others.
 | Deployment ready | The runtime passed its readiness verification |
 | Worker warm | A worker is currently available or recent traffic establishes warmth |
 | Benchmarked | A comparison measured the artifact on its pinned evidence |
+| Archived | The serving copy is off the GPU workers' storage and the checkpoint is kept; requests are refused until you redeploy |
 | Active | A capability alias selects the deployment after activation verification |
 | Application connected | A successful application request reached that alias |
 
 Successful training automatically starts the matching chat or decision deployment. An unsuccessful deployment does not invalidate the fact that training finished, and a retry does not require repeating training.
+
+A chat model that nobody calls for 60 days is archived. The active model of a capability, a model with a running dedicated endpoint and decision models are not archived for being idle. Redeploying an archived model rebuilds it from its checkpoint, which takes a deployment's time and is charged like one.
+
+Deleting a training job deletes its trained model, its deployment and its checkpoint for good.
 
 A capability's benchmark model is independent of its active serving model. Changing the benchmark default changes future comparisons; it does not reroute application traffic.
 
