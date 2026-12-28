@@ -74,7 +74,20 @@ A failed or cancelled run preserves prior successful sources and consumers. Canc
 
 Bindings pin a revision, parameters, source, destination and explicit limits. They start paused. `set_dataset_pipeline_binding_state` enables or pauses them with `expected_version`; `run_dataset_pipeline_binding` processes one saved snapshot without enabling ongoing processing.
 
-Processing uses bounded full snapshots, including late updates and removed matches. A successful unchanged snapshot is a no-op. Checkpoints commit with publication. Trace snapshots above 10,000 traces fail rather than truncate. Revision adoption requires an explicit rebuild.
+With a source dataset, a binding runs on the dataset's active version each time it changes. With a trace selection, each look adds the traces that arrived since the last one:
+
+- A trace is added one minute after its last span arrived.
+- When a trace changes later, its new row replaces the earlier one. When it no longer matches the selection, its row is removed.
+- The score in a row is the one that the trace had when it was added.
+- A look that finds nothing new makes no version. `taken_until` states how far the traces have been read.
+
+A selection for a binding has filters or a search, without `trace_ids` or `limit`. Bindings stop with an error when the source exceeds `max_source_rows`. They never drop rows to fit. Checkpoints commit with publication, and a new revision needs an updated binding.
+
+### Keep a trace dataset up to date
+
+A dataset that was created from a trace selection can take its new traces by itself. Save a binding with the `dataset`, a `trigger` of `scheduled` and no `pipeline` or source, then enable it. Each look that finds new traces publishes a version and makes it active, so set `interval_seconds` to how often a new version is useful. A version that nothing used is removed one hour after a newer one exists. Used versions stay.
+
+If a pipeline prepared the active version, bind the trace selection to that pipeline instead.
 
 ## External imports
 

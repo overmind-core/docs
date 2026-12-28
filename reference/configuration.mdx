@@ -36,7 +36,7 @@ Current API startup validation requires values for the following services, even 
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_BUCKET_NAME` | Checkpoint archive |
 | `HF_TOKEN` | Required base-model access |
 
-The collector takes `TELEMETRY_LOCATION`, where the trace files go. By default they go to the folder `telemetry` in its `DATA_DIR`.
+The collector takes `TELEMETRY_LOCATION`, the folder of the trace files. Every collector must reach it. Set it before the first start: the database remembers the location, and a collector with another one does not start. The default is the folder `telemetry` in its `DATA_DIR`.
 
 `FINETUNING_BACKEND` must be `modal`. Set `MODAL_ENVIRONMENT` explicitly and deploy the immutable worker releases expected by the API. Local hot reload does not deploy changed provider code.
 

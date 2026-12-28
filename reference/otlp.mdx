@@ -15,7 +15,7 @@ Use this after [connecting Overmind](/how-to/connect). Supply or select the name
 | Transport | OTLP/HTTP protobuf or JSON |
 | Content type | `application/x-protobuf` or `application/json` |
 | Compression | Gzip supported |
-| Size | At most 20 MiB per request, before and after gzip; a larger export gets HTTP 413. Span names, `service.name` and scope names longer than 255 characters are stored cut to 255 |
+| Size | At most 32 MiB per request, or HTTP 413. At most 64 MiB once decompressed, or HTTP 400 |
 | Authentication | Project/account API key in a supported header |
 | Answer | HTTP 200 once the export is kept. Its spans are in trace lists about a second later |
 | Overload | HTTP 503 with `Retry-After` while more than 4 GB of exports wait. OpenTelemetry exporters send again |
@@ -27,7 +27,7 @@ An explicit `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` includes the complete path. A g
 
 ## Direct collector limits
 
-The Rust collector accepts OTLP/HTTP JSON as well as protobuf. Its ingest endpoints limit HTTP bodies to 32 MiB and decompressed bodies to 64 MiB.
+The Rust collector accepts OTLP/HTTP JSON as well as protobuf. Its ingest endpoints limit HTTP bodies to 32 MiB and decompressed bodies to 64 MiB. Every span, log record and metric point is stored with the attributes of its resource, and an export that would take more than 256 MiB this way gets HTTP 413.
 
 JSON exports are limited to 1,000,000 values in total, counting objects, arrays and scalar values across the entire document, including unknown fields. Split an export into smaller batches if the collector rejects it for exceeding a limit. The JSON value limit does not apply to protobuf exports. JSON exports must contain one complete document with no duplicate object fields.
 

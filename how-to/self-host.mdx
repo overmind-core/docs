@@ -71,7 +71,7 @@ Use the [connection checks](/how-to/connect) to verify MCP and local file transf
 
 ## Operate and update
 
-Traces are files that never change, in the folder `telemetry` of the collector's data volume or in the location that `TELEMETRY_LOCATION` names. Postgres holds the list of them, so back up both. A file that the list no longer names stays for 7 days, and a database backup from that week finds every file it names. Any number of collectors can run on the same database and location.
+Traces are files that never change, in the folder `telemetry` of the collector's data volume or in the folder that `TELEMETRY_LOCATION` names. Postgres holds the list of them, so back up both. A file that the list no longer names stays for 7 days, and a database backup from that week finds every file it names. Any number of collectors can run on the same database and location.
 
 A collector that starts on the data of an earlier release moves the traces of each project into this storage: first those of the last 7 days, then the older ones in the background, and at the end it compares both sides. New traces arrive meanwhile. Until the move of a project is complete, its older traces are missing from lists, and removing a connector or creating a dataset from its traces asks to be tried again. The earlier files, in the folder `projects`, stay as they are.
 
