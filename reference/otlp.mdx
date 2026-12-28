@@ -17,6 +17,8 @@ Use this after [connecting Overmind](/how-to/connect). Supply or select the name
 | Compression | Gzip supported |
 | Size | At most 20 MiB per request, before and after gzip; a larger export gets HTTP 413. Span names, `service.name` and scope names longer than 255 characters are stored cut to 255 |
 | Authentication | Project/account API key in a supported header |
+| Answer | HTTP 200 once the export is kept. Its spans are in trace lists about a second later |
+| Overload | HTTP 503 with `Retry-After` while more than 4 GB of exports wait. OpenTelemetry exporters send again |
 | Root | Span with no parent; spans sharing a `trace_id` form a trace |
 
 There is no JavaScript tracing SDK in the current platform. Use an OpenTelemetry exporter in JavaScript/TypeScript or any other supported language.
@@ -28,6 +30,12 @@ An explicit `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` includes the complete path. A g
 The Rust collector accepts OTLP/HTTP JSON as well as protobuf. Its ingest endpoints limit HTTP bodies to 32 MiB and decompressed bodies to 64 MiB.
 
 JSON exports are limited to 1,000,000 values in total, counting objects, arrays and scalar values across the entire document, including unknown fields. Split an export into smaller batches if the collector rejects it for exceeding a limit. The JSON value limit does not apply to protobuf exports. JSON exports must contain one complete document with no duplicate object fields.
+
+## Read what you just sent
+
+Each accepted export answers with an `x-overmind-receipt` header. Send its value as `x-overmind-after` on a [trace RPC](/reference/api#core-and-observability), and the answer waits until that export and all exports of the project before it are readable. After 30 seconds the RPC returns HTTP 503; ask again.
+
+A span sent twice counts once, and the later copy stays.
 
 ## Identity and evidence
 
@@ -53,6 +61,6 @@ For OpenRouter Broadcast, add an OpenTelemetry Collector destination with the AP
 
 Span identity can override resource identity for applications serving multiple capabilities. Unknown capabilities are stored as unbound; ingestion does not create a capability.
 
-Trace ingest and stored-evidence reads are not charged. Model-backed scoring of the spans you send is charged to the project; at zero credits it waits and resumes after a top-up. See [Pricing](/reference/pricing).
+Trace ingest and stored-evidence reads are not charged. Model-backed scoring of the spans you send is charged to the project. At zero credits the trace shows that as the reason why it has no score, and it is scored when the project has credits again within 7 days. See [Pricing](/reference/pricing).
 
 See [Instrument an application](/how-to/instrument) for setup and [How evaluation works](/explanation/evaluation) for scoring semantics.

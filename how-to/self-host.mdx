@@ -71,6 +71,10 @@ Use the [connection checks](/how-to/connect) to verify MCP and local file transf
 
 ## Operate and update
 
+Traces are files that never change, in the folder `telemetry` of the collector's data volume or in the location that `TELEMETRY_LOCATION` names. Postgres holds the list of them, so back up both. A file that the list no longer names stays for 7 days, and a database backup from that week finds every file it names. Any number of collectors can run on the same database and location.
+
+A collector that starts on the data of an earlier release moves the traces of each project into this storage, and compares both sides before it uses the new one. The earlier files, in the folder `projects`, stay as they are.
+
 Retain persistent database and source storage, back up before migrations, and deploy the worker releases required by the API. Running jobs retain their pinned runtime; changing local source does not change an already deployed provider worker.
 
 An installation that ran Celery workers needs one step after its migrations: `python manage.py seed_jobs` gives each unfinished import, run and deployment its background job. Running it again changes nothing.
