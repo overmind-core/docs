@@ -78,6 +78,8 @@ With a source dataset, a binding runs on the dataset's active version each time 
 
 - A trace is added one minute after its last span arrived.
 - When a trace changes later, its new row replaces the earlier one. When it no longer matches the selection, its row is removed.
+- When a connector's mapping changes or its import is removed, the next look reads all matching traces again.
+- A trace with several separate invocations of the preferred capability gets no row. The version states how many traces were unreadable.
 - The score in a row is the one that the trace had when it was added.
 - A look that finds nothing new makes no version. `taken_until` states how far the traces have been read.
 
@@ -85,7 +87,7 @@ A selection for a binding has filters or a search, without `trace_ids` or `limit
 
 ### Keep a trace dataset up to date
 
-A dataset that was created from a trace selection can take its new traces by itself. Save a binding with the `dataset`, a `trigger` of `scheduled` and no `pipeline` or source, then enable it. Each look that finds new traces publishes a version and makes it active, so set `interval_seconds` to how often a new version is useful. A version that nothing used is removed one hour after a newer one exists. Used versions stay.
+A dataset that was created from trace filters or a search can take its new traces by itself. One with explicit `trace_ids`, a limit or a split cannot. Save a binding with the `dataset`, a `trigger` of `scheduled` and no `pipeline` or source, then enable it. Each look that finds new traces publishes a version and makes it active, so set `interval_seconds` to how often a new version is useful. A version that nothing used is removed one hour after a newer one exists. Used versions stay.
 
 If a pipeline prepared the active version, bind the trace selection to that pipeline instead.
 
