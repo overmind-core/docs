@@ -13,7 +13,11 @@ Ask this in the project conversation after creating the relevant [tutorial or wo
 
 ## Live and controlled evaluation
 
-Enabled eval matrix rows score matching spans. A deterministic row runs a constrained Python check; an `llm` row states an expectation judged by Jev. Finished traces can also receive trajectory measurements on their root span. Scores append history and remain inspectable with their reasons and errors.
+Enabled eval matrix rows score matching spans. A deterministic row runs a constrained Python check; an `llm` row states an expectation judged by Jev. Finished traces can also receive trajectory measurements on their root span.
+
+A trace is scored about 10 seconds after its last span arrives. When it grows later, the new spans and the trace as a whole are scored again. A trace without a score says why: it still waits, no enabled check applies, it has no root span or several, the project has no credits, the judge did not answer three times, or it was more than 7 days old when it arrived. The Console shows the reason on the trace, and `query_traces` returns it as `unscored_reason`.
+
+`path_judge` looks at the steps of a run in the order they finished, not at its final answer. With fewer than two recorded steps it abstains. It does not count in the trace's score.
 
 A controlled evaluation freezes a matrix and a dataset cell. Each target gets its own run in a shared group. Recorded targets use saved outputs; generated targets request new outputs. Comparison pairs rows both sides scored.
 

@@ -47,7 +47,7 @@ Stock checks include JSON validity, tool selection, exact match, contains, regex
 
 Jev evaluates whether the output meets the expectation using the available input and evidence. A generative model supplies reasons for low scores. `judge_model` selects that explanation model; blank uses the configured default. Jev failures do not fall back to generative grading.
 
-Live span, trajectory and plan-drift work have bounded attempts; exhausted attempts remain error metrics. Live scores reside in `Span.eval_attributes` and append `EvalScore` history.
+Live scoring asks a judge at most three times for the same evidence; after that the check keeps an error. A score stays until its span or trace changes.
 
 ## Eval sets
 

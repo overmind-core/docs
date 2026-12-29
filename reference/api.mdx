@@ -42,7 +42,7 @@ API keys are managed under `/api/auth/api-keys/`, with calling-key inspection at
 | OTLP ingest (protobuf or JSON) | `POST /api/v1/traces` |
 | Tracing connectors | `/api/connector-credentials/` |
 
-The `/api.v1.*` paths are Connect RPCs on the trace collector: send `POST` with a JSON body, your credential and an `X-Project-Id` header. `ListTraces` returns a summary of each span: its identity, timing, status, type, capability, usage and cost. `/api.v1.TraceService/ReadSpans` returns whole spans, with attributes and scores, for up to 500 `traceIds` or `spanIds`. One answer holds about 16 MB. When `idsRead` is lower than the number of IDs, send the rest again. A trace is the spans that share a trace ID, and a session is the traces that share a `conversation.id`. The current API has no task-execution, behaviour or verdict resource families.
+The `/api.v1.*` paths are Connect RPCs on the trace collector: send `POST` with a JSON body, your credential and an `X-Project-Id` header. `ListTraces` returns a summary of each span: its identity, timing, status, type, capability, usage and cost. `/api.v1.TraceService/ReadSpans` returns whole spans, with attributes and scores, for up to 500 `traceIds` or `spanIds`. One answer holds about 16 MB. When `idsRead` is lower than the number of IDs, send the rest again. To read an export right after you sent it, pass its [receipt](/reference/otlp#read-what-you-just-sent). A trace is the spans that share a trace ID, and a session is the traces that share a `conversation.id`. The current API has no task-execution, behaviour or verdict resource families.
 
 ## Data and preparation
 
